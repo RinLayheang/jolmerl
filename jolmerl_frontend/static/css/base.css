@@ -1,0 +1,7 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+:root { --ink: #18343c; --muted: #72858b; --accent: #167b80; --surface: #f3f8fa; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--surface); font-family: 'Poppins', sans-serif; }
+button, input, textarea, select { font: inherit; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid #dba44a; outline-offset: 3px; }

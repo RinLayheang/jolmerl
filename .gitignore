@@ -1,0 +1,14 @@
+/build/
+/out/
+/.vs/
+*.obj
+*.o
+*.exe
+*.pdb
+.env
+.env.*
+!.env.example
+/storage/books/*
+!/storage/books/.gitkeep
+/storage/covers/*
+!/storage/covers/.gitkeep

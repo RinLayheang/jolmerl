@@ -1,0 +1,7 @@
+/build/
+/data/history/*
+!/data/history/.gitkeep
+/data/playlist/*
+!/data/playlist/.gitkeep
+/data/books/*
+!/data/books/.gitkeep

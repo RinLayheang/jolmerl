@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.16)
+project(JolmerlBackend VERSION 0.1.0 LANGUAGES CXX)
+add_executable(jolmerl_backend src/main.cpp src/models/Book.cpp src/models/User.cpp src/models/Admin.cpp)
+target_include_directories(jolmerl_backend PRIVATE src)
+target_compile_features(jolmerl_backend PRIVATE cxx_std_17)
+set_target_properties(jolmerl_backend PROPERTIES CXX_EXTENSIONS OFF)
+if(MSVC)
+  target_compile_options(jolmerl_backend PRIVATE /W4 /permissive-)
+else()
+  target_compile_options(jolmerl_backend PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+# Crow, route handlers, DLL implementations and tests will be wired in when implemented.

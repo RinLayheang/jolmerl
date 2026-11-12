@@ -1,0 +1,5 @@
+.site-header { background: white; padding: 20px 5vw; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.brand { font-weight: 700; text-decoration: none; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 20px; }
+.site-footer { padding: 24px 5vw; color: var(--muted); font-size: 12px; }
+.scaffold-note { color: var(--muted); line-height: 1.8; }

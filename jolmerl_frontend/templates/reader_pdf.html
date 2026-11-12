@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Read PDF · E-Library</title>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/pages.css">
+</head>
+<body>
+  {{>partials/header.html}}
+  <main class="page"><h1>Read PDF</h1>
+  <p class="scaffold-note">Template scaffold: Authorized PDF display and saved page. This screen is not implemented yet.</p>
+  {{#pdf_url}}<iframe class="pdf-reader" title="PDF book" src="{{pdf_url}}#page={{page}}"></iframe>{{/pdf_url}}
+  </main>
+  {{>partials/footer.html}}
+</body>
+</html>
