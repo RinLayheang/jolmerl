@@ -2,18 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Read PDF · E-Library</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Read PDF | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="stylesheet" href="/static/css/pages.css">
+  <script src="/static/js/ui.js" defer></script>
 </head>
 <body>
   {{>partials/header.html}}
-  <main class="page"><h1>Read PDF</h1>
-  <p class="scaffold-note">Template scaffold: Authorized PDF display and saved page. This screen is not implemented yet.</p>
-  {{#pdf_url}}<iframe class="pdf-reader" title="PDF book" src="{{pdf_url}}#page={{page}}"></iframe>{{/pdf_url}}
+  <main id="main" class="page">
+    {{>partials/feedback.html}}
+    <div class="reader pdf-reader">{{#book}}<a class="back" href="{{detail_url}}">← Book details</a><h1>{{title}}</h1>{{/book}}
+    {{>partials/reader_controls.html}}
+    <p class="related"><a href="{{pdf_url}}#page={{page}}" target="_blank" rel="noopener">Open PDF in a new tab</a></p>
+    <iframe title="PDF document" src="{{pdf_url}}#page={{page}}&amp;toolbar=0&amp;navpanes=0"></iframe>
+    </div>
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

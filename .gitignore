@@ -1,6 +1,7 @@
 /build/
 /out/
 /.vs/
+/.venv/
 *.obj
 *.o
 *.exe

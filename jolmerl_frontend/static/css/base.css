@@ -1,7 +1,29 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
-:root { --ink: #18343c; --muted: #72858b; --accent: #167b80; --surface: #f3f8fa; }
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Poppins:wght@400;600;700&display=swap');
+
+:root {
+  --ink: #111827;
+  --muted: #566171;
+  --accent: #005deb;
+  --accent-hover: #004bc0;
+  --surface: #f8f9fb;
+  --panel: #fff;
+  --line: #e9edf3;
+  --control-border: #858f9e;
+  --danger: #972e38;
+  --sidebar-width: 200px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
 * { box-sizing: border-box; }
-body { margin: 0; color: var(--ink); background: var(--surface); font-family: 'Poppins', sans-serif; }
+body { margin: 0; background: var(--surface); color: var(--ink); font: 16px/1.5 Lato, Arial, sans-serif; }
 button, input, textarea, select { font: inherit; }
+button, select { cursor: pointer; }
 a { color: var(--accent); }
-:focus-visible { outline: 3px solid #dba44a; outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h1 { margin: 0 0 18px; font-size: 27px; line-height: 1.2; }
+h2 { margin: 0 0 12px; font-size: 16px; line-height: 22px; font-weight: 400; }
+p { margin: 0 0 14px; }
+.sr-only, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:focus { position: fixed; top: 8px; left: 8px; z-index: 3; background: var(--panel); padding: 8px 12px; }

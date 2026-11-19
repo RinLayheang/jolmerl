@@ -1,4 +1,5 @@
 #pragma once
-// BookRoutes: planned Crow route registration.
-// Read request -> authenticate/authorize -> call core -> render template.
-// Route signatures and handlers are not implemented yet.
+
+#include <crow.h>
+
+void registerBookRoutes(crow::SimpleApp& app);
