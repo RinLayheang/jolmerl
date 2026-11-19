@@ -1,19 +1,19 @@
 # JolMerl backend
 
-C++ team workspace. Routes render sibling `../jolmerl_frontend/templates` and serve its `static/` directory at `/static/`. Run from a configured project root; resolve paths explicitly rather than depending on the shell working directory.
+C++ team workspace. Crow renders the shared frontend templates and serves public assets at `/static/`. CMake resolves both paths from the source tree so the executable can start from another working directory.
 
-## Build the current console scaffold
+## Build and run the Crow preview
 
 ```sh
 cmake -S . -B build
 cmake --build build
 ```
 
-Run `build/jolmerl_backend.exe` for MinGW, `build/Debug/jolmerl_backend.exe` for Visual Studio, or `build/jolmerl_backend` on Linux/macOS.
+Use CMake 3.18 or newer and a C++17 compiler. Run `build/jolmerl_backend.exe` for MinGW, `build/Debug/jolmerl_backend.exe` for Visual Studio, or `build/jolmerl_backend` on Linux/macOS. Open [Discover on Crow](http://127.0.0.1:8080/).
 
-Only the console entry point and initial model skeletons are compiled. Crow/Asio are not installed; `external/crow_all.h` deliberately errors if used until replaced. Route, DLL, storage, utility, and test files are clearly labeled placeholders. There is no working web server or implemented DLL test suite yet.
+The Crow preview implements `GET /`, title/author search via `q`, category filtering via `category`, and `GET /book/:id`. Discover and book details use three shared catalog fixtures. Unknown book IDs return a styled HTTP 404. Login, reader, history, playlist, and admin routes still require integration. The Python preview remains available for testing those flows on port 8765.
 
-Known environment blocker: the installed g++ cannot launch its required `as.exe` assembler. Build verification remains pending toolchain repair.
+The first CMake configure downloads pinned Crow and Asio source archives. See [dependency setup](external/README.md) for local source overrides.
 
 ## Responsibilities
 
@@ -23,5 +23,7 @@ Known environment blocker: the installed g++ cannot launch its required `as.exe`
 - storage: pipe-delimited TXT persistence and book file handling.
 - utils: parsing and per-browser sessions.
 - tests: console DLL checks independent of Crow.
+
+Use the [frontend route and data contract](../jolmerl_frontend/TEMPLATE_VARIABLES.md) when implementing the remaining handlers.
 
 `data/users.txt` and `data/books.txt` start empty; choose and document their record format before implementation. They are not a conversion of the earlier CSV design. The earlier scaffold and CSV headers are preserved in `../docs/legacy-scaffold/`.

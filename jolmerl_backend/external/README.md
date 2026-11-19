@@ -1,5 +1,5 @@
-# Dependencies not installed
+# Crow and Asio
 
-`crow_all.h` is an explicit placeholder, not a usable Crow distribution. Replace it with a version-pinned official Crow amalgamated header and place compatible standalone Asio headers under `asio/`. Preserve dependency licenses. Current CMake builds only the console scaffold and does not include this placeholder.
+CMake FetchContent downloads Crow v1.2.1 and standalone Asio 1.30.2 using the archive hashes in `CMakeLists.txt`. The build consumes the upstream headers and preserves the license files in the fetched source trees.
 
-The backend team should select compatible versions and wire them into CMake before adding the server. No third-party dependency has been installed by this structure change.
+If CMake's downloader lacks a trusted CA bundle, set `-DCMAKE_TLS_CAINFO=<trusted-pem-path>` at configure time. Use forward slashes in the path on Windows. For an offline build, extract the pinned archives after verifying their hashes and set `-DFETCHCONTENT_SOURCE_DIR_CROW=<crow-source-root>` and `-DFETCHCONTENT_SOURCE_DIR_ASIO=<asio-source-root>`. The roots should contain `include/crow.h` and `asio/include/asio.hpp`, respectively.

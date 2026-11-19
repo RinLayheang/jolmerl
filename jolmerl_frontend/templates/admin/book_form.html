@@ -2,17 +2,26 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Manage book · E-Library</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Manage book | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="stylesheet" href="/static/css/pages.css">
+  <script src="/static/js/ui.js" defer></script>
 </head>
 <body>
   {{>partials/header.html}}
-  <main class="page"><h1>Manage book</h1>
-  <p class="scaffold-note">Template scaffold: Upload or edit book metadata and TXT/PDF content. This screen is not implemented yet.</p>
+  <main id="main" class="page">
+    {{>partials/feedback.html}}
+    <a class="back" href="/admin">← Manage catalog</a><h1>{{heading}}</h1>
+    <form class="fields form-panel" method="post" action="{{form_action}}" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    {{#book}}<label>Title<input name="title" required maxlength="120" value="{{title}}"></label>
+    <label>Author<input name="author" required maxlength="80" value="{{author}}"></label>
+    <label>Category<input name="category" required maxlength="50" value="{{category}}"></label>
+    <label>Year<input type="number" name="year" min="1" max="9999" value="{{year}}"></label>
+    <label>Description<textarea name="description" rows="4" maxlength="1500">{{description}}</textarea></label>{{/book}}
+    <label>{{file_label}}<input type="file" name="file" accept=".txt,.pdf" {{#require_file}}required{{/require_file}}></label>
+    <button class="button primary">Save book</button></form>
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

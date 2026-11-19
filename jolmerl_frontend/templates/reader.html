@@ -2,17 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Read book · E-Library</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Read | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="stylesheet" href="/static/css/pages.css">
+  <script src="/static/js/ui.js" defer></script>
 </head>
 <body>
   {{>partials/header.html}}
-  <main class="page"><h1>Read book</h1>
-  <p class="scaffold-note">Template scaffold: TXT content with previous/next page and book navigation. This screen is not implemented yet.</p>
+  <main id="main" class="page">
+    {{>partials/feedback.html}}
+    <div class="reader">{{#book}}<a class="back" href="{{detail_url}}">← Book details</a><h1>{{title}}</h1><p class="byline">{{author}}</p>{{/book}}
+    <article class="reading-content">{{content}}</article>{{>partials/reader_controls.html}}</div>
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

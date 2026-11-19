@@ -2,17 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Admin dashboard · E-Library</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Manage catalog | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="stylesheet" href="/static/css/pages.css">
+  <script src="/static/js/ui.js" defer></script>
 </head>
 <body>
   {{>partials/header.html}}
-  <main class="page"><h1>Admin dashboard</h1>
-  <p class="scaffold-note">Template scaffold: Librarian overview and navigation. This screen is not implemented yet.</p>
+  <main id="main" class="page">
+    {{>partials/feedback.html}}
+    <header class="page-header"><h1>Manage catalog</h1><div class="actions"><a href="/admin/stories">Published stories</a><a class="button primary" href="/admin/books/new">Add book</a></div></header>
+    <div class="table-wrap" role="region" aria-label="Book catalog" tabindex="0"><table><thead><tr><th scope="col">Title</th><th scope="col">Author</th><th scope="col">Format</th><th scope="col">Actions</th></tr></thead><tbody>
+    {{#books}}<tr><td><a href="{{detail_url}}">{{title}}</a></td><td>{{author}}</td><td>{{file_type}}</td><td><div class="actions"><a class="button" href="/admin/books/{{id}}/edit">Edit</a>
+    <form method="post" action="/admin/books/{{id}}/delete" data-confirm="Delete this book?"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><button class="button danger">Delete</button></form></div></td></tr>{{/books}}
+    {{^books}}<tr><td colspan="4">The catalog is empty.</td></tr>{{/books}}
+    </tbody></table></div>
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>
