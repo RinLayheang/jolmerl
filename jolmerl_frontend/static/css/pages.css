@@ -29,7 +29,7 @@ section + section { margin-top: 27px; }
 .form-panel { padding: clamp(16px, 3vw, 26px); max-width: 640px; }
 .auth-header { --gutter: clamp(16px, 4vw, 44px); display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(16px + var(--safe-top)) calc(var(--gutter) + var(--safe-right)) 16px calc(var(--gutter) + var(--safe-left)); background: var(--panel); border-bottom: 1px solid var(--line); }
 .auth-header .brand { margin: 0; }
-.auth-header > a:last-child { font-size: 14px; font-weight: 700; }
+.auth-header > a:last-child { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; }
 .auth-main { width: min(100%, calc(452px + var(--safe-left) + var(--safe-right))); margin: clamp(28px, 12vh, 110px) auto 0; padding: 0 calc(16px + var(--safe-right)) calc(40px + var(--safe-bottom)) calc(16px + var(--safe-left)); }
 .form-panel.auth { padding: clamp(20px, 5vw, 32px); border-radius: 10px; box-shadow: 0 6px 24px #11182708; }
 .auth h1 { margin-bottom: 24px; }
@@ -55,9 +55,13 @@ th, td { padding: 10px 14px; border-bottom: 1px solid var(--line); }
 .table-wrap table { min-width: 480px; }
 @media (max-width: 720px) {
   .sidebar { position: static; width: auto; padding: calc(12px + var(--safe-top)) calc(12px + var(--safe-right)) 12px calc(12px + var(--safe-left)); border-bottom: 1px solid var(--line); }
-  .sidebar nav { display: flex; flex-wrap: wrap; gap: 4px; }
-  .sidebar .secondary-nav { margin-top: 6px; padding-top: 5px; }
-  .brand { margin: 0 0 8px 8px; }
+  .sidebar-header { margin: 0; }
+  .sidebar .menu-toggle:not([hidden]) { display: flex; align-items: center; justify-content: center; min-height: 44px; min-width: 64px; border: 1px solid var(--control-border); }
+  .sidebar .menu-toggle[aria-expanded="false"]:not([hidden]) { background: var(--panel); }
+  .sidebar:has(.menu-toggle[aria-expanded="false"]:not([hidden])) .sidebar-links { display: none; }
+  .sidebar-links { margin-top: 10px; }
+  .sidebar nav { gap: 4px; }
+  .sidebar .secondary-nav { margin-top: 8px; padding-top: 6px; }
   .page { margin-left: 0; padding-top: 20px; padding-left: calc(var(--gutter) + var(--safe-left)); }
   .book-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 95px), 1fr)); }
 }
@@ -80,6 +84,8 @@ th, td { padding: 10px 14px; border-bottom: 1px solid var(--line); }
     min-height: 100vh;
   }
   .sidebar { position: sticky; top: 0; width: 100%; max-height: 100dvh; align-self: start; }
+  .sidebar .menu-toggle:not([hidden]) { display: none; }
+  .sidebar:has(.menu-toggle[aria-expanded="false"]:not([hidden])) .sidebar-links { display: block; }
   .page { min-width: 0; margin: 0; padding-left: 16px; }
   .auth-page { max-width: env(viewport-segment-width 0 0); }
 }

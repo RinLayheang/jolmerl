@@ -1,6 +1,10 @@
 <a class="skip" href="#main">Skip to content</a>
 <aside class="sidebar">
-  <a class="brand" href="/"><span aria-hidden="true">❖</span> JolMerl</a>
+  <header class="sidebar-header">
+    <a class="brand" href="/"><span aria-hidden="true">❖</span> JolMerl</a>
+    <button class="menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" hidden>Menu</button>
+  </header>
+  <div class="sidebar-links" id="site-navigation">
   <nav aria-label="Main navigation">
     {{#navigation}}
     <a href="{{url}}" {{#active}}aria-current="page"{{/active}}><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="/static/img/icons.svg#{{icon}}"></use></svg></span>{{label}}</a>
@@ -10,4 +14,5 @@
     {{#user}}<form action="/logout" method="post"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><button><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="/static/img/icons.svg#logout"></use></svg></span>Log out</button></form>{{/user}}
     {{^user}}<a href="/login"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="/static/img/icons.svg#logout"></use></svg></span>Sign in</a>{{/user}}
   </nav>{{/catalog_preview}}
+  </div>
 </aside>
