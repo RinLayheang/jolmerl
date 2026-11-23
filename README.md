@@ -18,6 +18,35 @@ Run the commands below from the **`jolmerl` repository root**, the folder contai
 | Crow preview | CMake 3.18 or newer, Ninja for the commands below, and a working C++17 compiler and linker. The verified Windows toolchain used MinGW-w64. |
 | First setup | Internet access for pip and for the CMake download of Crow 1.2.1 and Asio 1.30.2. |
 
+## Quick setup for teammates (Windows)
+
+Open PowerShell inside the `jolmerl` folder, run `git pull`, then paste each line one at a time.
+
+1. Install the programs (skip any you already have), then **close and reopen PowerShell** inside the `jolmerl` folder.
+
+   ```powershell
+   winget install Python.Python.3.12
+   winget install Kitware.CMake
+   winget install Ninja-build.Ninja
+   winget install BrechtSanders.WinLibs.POSIX.UCRT
+   ```
+
+2. Install the Python packages.
+
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+   ```
+
+3. Build the C++ part. The first command is one line. The `-DCMAKE_TLS_CAINFO` flag fixes the SSL certificate error on the first download and assumes Git for Windows is installed in its default folder.
+
+   ```powershell
+   cmake -S jolmerl_backend -B jolmerl_backend/build -G Ninja "-DCMAKE_TLS_CAINFO=C:/Program Files/Git/usr/ssl/certs/ca-bundle.crt"
+   cmake --build jolmerl_backend/build
+   ```
+
+Setup is done when you see `Linking CXX executable jolmerl_backend.exe`. If a command is "not recognized", close and reopen PowerShell. Then see the sections below to run each server.
+
 ## Run the Python frontend demo
 
 From PowerShell, create a local virtual environment and install the dependencies once.
