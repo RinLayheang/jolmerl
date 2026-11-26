@@ -26,15 +26,15 @@ Book::Book(int id, string title, string author, string category,
            string filePath, string fileType, int totalPages, int postedBy,
            int year, string description)
     : id_(id),
-      title_(move(title)),
-      author_(move(author)),
-      category_(move(category)),
-      filePath_(move(filePath)),
-      fileType_(move(fileType)),
+      title_(std::move(title)),
+      author_(std::move(author)),
+      category_(std::move(category)),
+      filePath_(std::move(filePath)),
+      fileType_(std::move(fileType)),
       totalPages_(totalPages),
       postedBy_(postedBy),
       year_(year),
-      description_(move(description))
+      description_(std::move(description))
 {
     require(id_ >= 1, "Book id must be 1 or more");
     requireText(title_, "title");
