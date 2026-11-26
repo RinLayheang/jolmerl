@@ -1,6 +1,9 @@
 cmake_minimum_required(VERSION 3.18)
 project(JolmerlBackend VERSION 0.1.0 LANGUAGES CXX)
 
+# Writes build/compile_commands.json so the editor (clangd) sees the same settings as the build.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 include(FetchContent)
 if(POLICY CMP0135)
   cmake_policy(SET CMP0135 NEW)
