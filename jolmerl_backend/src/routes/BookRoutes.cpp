@@ -1,39 +1,44 @@
 #include "BookRoutes.h"
+#include "models/Book.h"
 
 #include <algorithm>
-#include <array>
 #include <cctype>
 #include <set>
 #include <string>
-#include <string_view>
 #include <utility>
+#include <vector>
 
 namespace
 {
-struct PreviewBook
-{
-    const char* id;
-    const char* title;
-    const char* author;
-    const char* category;
-    const char* fileType;
-    const char* description;
-};
+using jolmerl::Book;
 
-// Catalog fixtures shared by Discover and Details until Library is wired in.
-constexpr std::array<PreviewBook, 3> previewBooks{{
-    {"1", "The Last Lighthouse", "Mara Reyes", "Adventure", "TXT",
-     "A storm isolates a young keeper on a remote island."},
-    {"2", "Letters from a Small Town", "Eli Navarro", "Literary", "TXT",
-     "A stack of old letters brings two neighbors together."},
-    {"4", "A Map of Small Things", "Nora Bell", "Travel", "PDF",
-     "An illustrated guide to the overlooked details of a city."},
-}};
+// Sample books shared by Discover and Details until Library is wired in.
+// Arguments: id, title, author, category, filePath, fileType, totalPages,
+// postedBy, year, description. The file paths and page counts are placeholders.
+const std::vector<Book>& previewBooks()
+{
+    static const std::vector<Book> books{
+        {1, "The Last Lighthouse", "Mara Reyes", "Adventure", "data/books/1.txt", "txt", 3, 0,
+         2026, "A storm isolates a young keeper on a remote island."},
+        {2, "Letters from a Small Town", "Eli Navarro", "Literary", "data/books/2.txt", "txt", 3, 0,
+         2026, "A stack of old letters brings two neighbors together."},
+        {4, "A Map of Small Things", "Nora Bell", "Travel", "data/books/4.pdf", "pdf", 3, 0,
+         2026, "An illustrated guide to the overlooked details of a city."},
+    };
+    return books;
+}
 
 std::string lower(std::string value)
 {
     std::transform(value.begin(), value.end(), value.begin(),
                    [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    return value;
+}
+
+std::string upper(std::string value)
+{
+    std::transform(value.begin(), value.end(), value.begin(),
+                   [](unsigned char ch) { return static_cast<char>(std::toupper(ch)); });
     return value;
 }
 
@@ -55,18 +60,20 @@ crow::mustache::context previewContext()
     return context;
 }
 
-crow::json::wvalue bookView(const PreviewBook& book)
+crow::json::wvalue bookView(const Book& book)
 {
+    const std::string id = std::to_string(book.id());
     crow::json::wvalue row;
-    row["id"] = book.id;
-    row["title"] = book.title;
-    row["author"] = book.author;
-    row["category"] = book.category;
-    row["year"] = 2026;
-    row["file_type"] = book.fileType;
-    row["description"] = book.description;
-    row["detail_url"] = std::string("/book/") + book.id;
-    row["cover_url"] = std::string("/static/img/demo/") + book.id + ".jpg";
+    row["id"] = id;
+    row["title"] = book.title();
+    row["author"] = book.author();
+    row["category"] = book.category();
+    if (book.year() != 0)
+        row["year"] = book.year();
+    row["file_type"] = upper(book.fileType());
+    row["description"] = book.description();
+    row["detail_url"] = "/book/" + id;
+    row["cover_url"] = "/static/img/demo/" + id + ".jpg";
     return row;
 }
 
@@ -84,11 +91,11 @@ crow::mustache::context discoverContext(const crow::request& request)
     const std::string normalizedQuery = lower(query);
     std::set<std::string> categoryNames;
     crow::json::wvalue::list books;
-    for (const auto& book : previewBooks)
+    for (const auto& book : previewBooks())
     {
-        categoryNames.insert(book.category);
-        const auto searchable = lower(std::string(book.title) + " " + book.author);
-        if ((!category.empty() && category != book.category) ||
+        categoryNames.insert(book.category());
+        const auto searchable = lower(book.title() + " " + book.author());
+        if ((!category.empty() && category != book.category()) ||
             searchable.find(normalizedQuery) == std::string::npos)
             continue;
 
@@ -117,12 +124,13 @@ void registerBookRoutes(crow::SimpleApp& app)
     });
 
     CROW_ROUTE(app, "/book/<string>")([](const std::string& id) {
-        const auto book = std::find_if(previewBooks.begin(), previewBooks.end(),
-                                       [&id](const PreviewBook& candidate) {
-                                           return std::string_view(candidate.id) == id;
+        const auto& books = previewBooks();
+        const auto book = std::find_if(books.begin(), books.end(),
+                                       [&id](const Book& candidate) {
+                                           return std::to_string(candidate.id()) == id;
                                        });
         auto context = previewContext();
-        if (book == previewBooks.end())
+        if (book == books.end())
         {
             context["heading"] = "Book not found";
             context["detail"] = "This book is unavailable. Return to Discover to browse the catalog.";
