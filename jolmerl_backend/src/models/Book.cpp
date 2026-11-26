@@ -3,36 +3,38 @@
 #include <stdexcept>
 #include <utility>
 
+using namespace std;
+
 namespace jolmerl {
 namespace {
 
-void requireText(const std::string& value, const char* field)
+void requireText(const string& value, const char* field)
 {
-    if (value.find_first_not_of(" \t\r\n") == std::string::npos)
-        throw std::invalid_argument(std::string("Book ") + field + " must not be empty");
+    if (value.find_first_not_of(" \t\r\n") == string::npos)
+        throw invalid_argument(string("Book ") + field + " must not be empty");
 }
 
 void require(bool valid, const char* message)
 {
     if (!valid)
-        throw std::invalid_argument(message);
+        throw invalid_argument(message);
 }
 
 }
 
-Book::Book(int id, std::string title, std::string author, std::string category,
-           std::string filePath, std::string fileType, int totalPages, int postedBy,
-           int year, std::string description)
+Book::Book(int id, string title, string author, string category,
+           string filePath, string fileType, int totalPages, int postedBy,
+           int year, string description)
     : id_(id),
-      title_(std::move(title)),
-      author_(std::move(author)),
-      category_(std::move(category)),
-      filePath_(std::move(filePath)),
-      fileType_(std::move(fileType)),
+      title_(move(title)),
+      author_(move(author)),
+      category_(move(category)),
+      filePath_(move(filePath)),
+      fileType_(move(fileType)),
       totalPages_(totalPages),
       postedBy_(postedBy),
       year_(year),
-      description_(std::move(description))
+      description_(move(description))
 {
     require(id_ >= 1, "Book id must be 1 or more");
     requireText(title_, "title");
