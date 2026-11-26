@@ -58,7 +58,7 @@ crow::mustache::context previewContext()
 
     crow::mustache::context context;
     context["catalog_preview"] = true;
-    context["navigation"] = move(navigation);
+    context["navigation"] = std::move(navigation);
     return context;
 }
 
@@ -113,8 +113,8 @@ crow::mustache::context discoverContext(const crow::request& request)
     auto context = previewContext();
     context["query"] = query;
     context["shelf_title"] = query.empty() && category.empty() ? "Recently Added" : "Search results";
-    context["books"] = move(books);
-    context["categories"] = move(categories);
+    context["books"] = std::move(books);
+    context["categories"] = std::move(categories);
     return context;
 }
 }
