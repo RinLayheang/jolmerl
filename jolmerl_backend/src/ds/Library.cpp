@@ -1,106 +1,138 @@
 #include "Library.h"
-// Custom doubly linked list implementation placeholder.
-// Console tests for Library::addBook(). They do not need Crow or the server.
-#include <iostream>
-#include <string>
-#include <type_traits>
-#include <vector>
-
-#include "ds/Library.h"
 
 using namespace std;
-using namespace jolmerl;
 
-static int failures = 0;
+namespace jolmerl {
 
-static void check(bool passed, const char* name)
-{
-    cout << (passed ? "PASS  " : "FAIL  ") << name << endl;
-    if (!passed) ++failures;
-}
+    // Destructor: delete all nodes
+    Library::~Library(){
+        Node* current = head;
 
-static Book makeBook(int id, const string& title)
-{
-    return Book(id, title, "Dara", "Study", "data/books/book.txt", "txt", 3, 0);
-}
+        while (current != nullptr) {
+            Node* temp = current;
+            current = current->next;
 
-static vector<int> idsOf(const vector<Book>& books)
-{
-    vector<int> ids;
-    for (const Book& book : books) ids.push_back(book.id());
-    return ids;
-}
+            delete temp;
+        }
 
-static void testEmpty()
-{
-    Library library;
-    check(library.empty() && library.size() == 0, "empty: size is 0");
-    check(library.firstToLast().empty() && library.lastToFirst().empty(),
-          "empty: both traversals are empty");
-}
-
-static void testOne()
-{
-    Library library;
-    check(library.addBook(makeBook(1, "First")), "one: add returns true");
-    check(library.size() == 1, "one: size is 1");
-    check(idsOf(library.firstToLast()) == vector<int>{1} &&
-              idsOf(library.lastToFirst()) == vector<int>{1},
-          "one: prev and next end after one book");
-}
-
-static void testSeveral()
-{
-    Library library;
-    const bool added = library.addBook(makeBook(5, "A")) &&
-                       library.addBook(makeBook(2, "B")) &&
-                       library.addBook(makeBook(9, "C"));
-    check(added && library.size() == 3, "several: size is 3");
-    check(idsOf(library.firstToLast()) == vector<int>{5, 2, 9},
-          "several: next links give 5, 2, 9");
-    check(idsOf(library.lastToFirst()) == vector<int>{9, 2, 5},
-          "several: prev links give 9, 2, 5");
-}
-
-static void testDuplicate()
-{
-    Library library;
-    library.addBook(makeBook(1, "First"));
-    library.addBook(makeBook(2, "Second"));
-    library.addBook(makeBook(3, "Third"));
-
-    check(!library.addBook(makeBook(1, "Copy of head")), "duplicate: head id is rejected");
-    check(!library.addBook(makeBook(2, "Copy of middle")), "duplicate: middle id is rejected");
-    check(!library.addBook(makeBook(3, "Copy of tail")), "duplicate: tail id is rejected");
-    check(library.size() == 3 &&
-              idsOf(library.firstToLast()) == vector<int>{1, 2, 3} &&
-              idsOf(library.lastToFirst()) == vector<int>{3, 2, 1},
-          "duplicate: links and size are unchanged");
-    check(library.firstToLast()[0].title() == "First", "duplicate: old book is kept");
-}
-
-static void testOwnCopy()
-{
-    Library library;
-    {
-        Book temporary = makeBook(4, "Temporary");
-        library.addBook(temporary);
+        head = nullptr;
+        tail = nullptr;
     }
-    check(library.firstToLast()[0].title() == "Temporary",
-          "copy: book stays after the original is gone");
-}
 
-int main()
-{
-    static_assert(!is_copy_constructible_v<Library>, "Library must not be copyable");
-    static_assert(!is_copy_assignable_v<Library>, "Library must not be copy-assignable");
 
-    testEmpty();
-    testOne();
-    testSeveral();
-    testDuplicate();
-    testOwnCopy();
+    // Add a book to the end of the list
+    bool Library::addBook(const Book& book) {
 
-    cout << (failures == 0 ? "All tests passed." : "Some tests failed.") << endl;
-    return failures == 0 ? 0 : 1;
+        // Step 1: Check for duplicate Book ID
+        Node* current = head;
+
+        while (current != nullptr) {
+            if (current->book.getID() == book.getID()) {
+                return false;
+            }
+            current = current->next;
+        }
+
+        // Step 2: Create a new node
+        Node* newNode = new Node(book, tail, nullptr);
+
+        // Step 3: Check if the list is empty
+        if (head == nullptr) {
+            head = newNode;
+            tail = newNode;
+        }
+        else {
+            // Step 4: Connect the old tail to the new node
+            tail->next = newNode;
+            // Step 5: Update the tail
+            tail = newNode;
+        }
+        return true;
+    }
+
+    const Book* Library::findBook(int id) const{
+        Node* current=head;
+        if(head==nullptr){
+            return nullptr;
+        }
+        while(current!=nullptr){
+            if(current->book.getID()!=id){
+                current=current->next;
+            }else{
+                return &current->book;
+            }
+        }return nullptr;
+    }
+
+    bool Library::updateBook(
+        int id,
+        const string& title,
+        const string& author,
+        const string& category,
+        const string& filePath,
+        const string& fileType,
+        int totalPages,
+        int postedBy,
+        int year,
+        const string& description)
+    {
+        Node* current = head;
+
+        if(head==nullptr){
+            return false;
+        }
+
+        while (current != nullptr) {
+            if (current->book.getID() == id) {
+                current->book.updateData(
+                    title, author, category,
+                    filePath, fileType, totalPages,
+                    postedBy, year, description
+                );
+                return true;
+            }
+            current = current->next;
+        }
+        return false;
+    }
+
+    void Library::deleteBook(int id){
+        Node* current=head;
+
+        if(size==1 && current->book.getID()==id){
+            head=nullptr;
+            tail=nullptr;
+            size--;
+            return;
+        }
+        if(head==nullptr){
+            return;
+        }
+
+        if(current->book.getID()==id){
+            head=head->next;
+            head->prev=nullptr;
+            delete current;
+            size--;
+            return;
+        }
+        while(current!=tail){
+            if(current->book.getID()!=id){
+                current->prev->next = current->next;
+                current->next->prev = current->prev;
+                delete current;
+                size--;
+                return;
+            }
+        }
+        if(current->book.getID()==id){
+            tail=tail->prev;
+            tail->next=nullptr;
+            delete current;
+            size--;
+            return;
+        }
+        return;
+    }
+
 }
