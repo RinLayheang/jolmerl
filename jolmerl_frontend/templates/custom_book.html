@@ -2,17 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Custom book · E-Library</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Import a book | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="stylesheet" href="/static/css/pages.css">
+  <script src="/static/js/ui.js" defer></script>
 </head>
 <body>
   {{>partials/header.html}}
-  <main class="page"><h1>Custom book</h1>
-  <p class="scaffold-note">Template scaffold: Custom-book workflow; behavior still needs definition. This screen is not implemented yet.</p>
+  <main id="main" class="page">
+    {{>partials/feedback.html}}
+    <a class="back" href="/write-book">← Write a Book</a><h1>Import a book</h1>
+    <form class="fields form-panel" method="post" action="/custom-book" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    <label>Title<input name="title" value="{{title}}" required maxlength="120"></label>
+    <label>Author<input name="author" value="{{author}}" required maxlength="80"></label>
+    <label>Category<input name="category" value="{{category}}" required maxlength="50"></label>
+    <label>Book file<input name="file" type="file" accept=".txt,.pdf" required></label>
+    <button class="button primary">Import book</button></form>
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

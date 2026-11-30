@@ -2,17 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Write a book · E-Library</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Write a Book | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="stylesheet" href="/static/css/pages.css">
+  <script src="/static/js/ui.js" defer></script>
 </head>
 <body>
   {{>partials/header.html}}
-  <main class="page"><h1>Write a book</h1>
-  <p class="scaffold-note">Template scaffold: Writing form; draft/publish rules still need definition. This screen is not implemented yet.</p>
+  <main id="main" class="page">
+    {{>partials/feedback.html}}
+    <header class="page-header"><h1>Write a Book</h1><a href="/custom-book">Import a book</a></header>
+    <form class="fields form-panel writing" method="post" action="/write-book"><input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    {{#story}}<label>Title<input name="title" value="{{title}}" required maxlength="120"></label>
+    <label>Category<input name="category" value="{{category}}" required maxlength="50"></label>
+    <label>Manuscript<textarea name="content" required rows="16" maxlength="100000">{{content}}</textarea></label>{{/story}}
+    <div class="actions"><button class="button" name="intent" value="draft">Save draft</button><button class="button primary" name="intent" value="publish">Publish</button></div></form>
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

@@ -2,17 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Reading history · E-Library</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Reading History | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="stylesheet" href="/static/css/pages.css">
+  <script src="/static/js/ui.js" defer></script>
 </head>
 <body>
   {{>partials/header.html}}
-  <main class="page"><h1>Reading history</h1>
-  <p class="scaffold-note">Template scaffold: Resume a book, delete one record, or clear all. This screen is not implemented yet.</p>
+  <main id="main" class="page">
+    {{>partials/feedback.html}}
+    <header class="page-header"><h1>Reading History</h1>
+    {{#has_history}}<form method="post" action="/history/clear" data-confirm="Clear your reading history?"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><button class="button">Clear history</button></form>{{/has_history}}</header>
+    {{#history}}<article class="list-row">{{>partials/cover.html}}<div><a href="{{detail_url}}"><strong>{{title}}</strong></a><p>{{author}} · Page {{saved_page}} of {{total_pages}}</p></div>
+    <div class="actions"><a class="button primary" href="{{read_url}}">Resume</a>
+    <form method="post" action="/history/remove"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="book_id" value="{{id}}"><button class="button">Remove</button></form></div></article>{{/history}}
+    {{^history}}<p class="empty">Your reading history is empty. <a href="/">Discover a book</a>.</p>{{/history}}
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

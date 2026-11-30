@@ -1,0 +1,6 @@
+# Editor settings for the clangd C++ extension (Windows with MinGW-w64).
+# Build the backend once so jolmerl_backend/build/compile_commands.json exists.
+# g++ must be on PATH so clangd can find the MinGW standard library headers.
+CompileFlags:
+  CompilationDatabase: jolmerl_backend/build
+  Add: [--target=x86_64-w64-mingw32]

@@ -2,17 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stories · E-Library</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Published stories | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="stylesheet" href="/static/css/pages.css">
+  <script src="/static/js/ui.js" defer></script>
 </head>
 <body>
   {{>partials/header.html}}
-  <main class="page"><h1>Stories</h1>
-  <p class="scaffold-note">Template scaffold: Story-management workflow; review rules still need definition. This screen is not implemented yet.</p>
+  <main id="main" class="page">
+    {{>partials/feedback.html}}
+    <a class="back" href="/admin">← Manage catalog</a><h1>Published stories</h1>
+    {{#stories}}<article class="list-row"><div><a href="{{detail_url}}"><strong>{{title}}</strong></a><p>{{author}} · {{category}}</p></div>
+    <div class="actions"><a class="button" href="/admin/books/{{id}}/edit">Edit</a><form method="post" action="/admin/books/{{id}}/delete" data-confirm="Delete this story?"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><button class="button danger">Delete</button></form></div></article>{{/stories}}
+    {{^stories}}<p class="empty">No stories have been published.</p>{{/stories}}
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

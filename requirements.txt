@@ -1,0 +1,17 @@
+# JolMerl - Python dependencies (frontend demo server)
+#
+# Install (run from the repo root, in PowerShell):
+#   python -m venv .venv
+#   .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+#   .\.venv\Scripts\python.exe jolmerl_frontend/mockups/demo_server.py
+#
+# Linux/macOS: python3 -m venv .venv ; .venv/bin/python -m pip install -r requirements.txt
+#
+# pip cannot install the C++ tools. For the Crow backend also install
+# CMake 3.18+, Ninja and a C++17 compiler (MinGW-w64 on Windows), then see
+# README.md ("Build and run the C++ Crow preview"). On Windows, if the first
+# CMake configure fails with an SSL certificate error, add:
+#   "-DCMAKE_TLS_CAINFO=C:/Program Files/Git/usr/ssl/certs/ca-bundle.crt"
+#
+# Pinned packages (Flask, pystache, pypdf) live in the file below.
+-r jolmerl_frontend/mockups/demo-requirements.txt

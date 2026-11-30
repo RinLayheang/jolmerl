@@ -2,17 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My playlist · E-Library</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Playlist | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="stylesheet" href="/static/css/pages.css">
+  <script src="/static/js/ui.js" defer></script>
 </head>
 <body>
   {{>partials/header.html}}
-  <main class="page"><h1>My playlist</h1>
-  <p class="scaffold-note">Template scaffold: Saved books with next/previous navigation. This screen is not implemented yet.</p>
+  <main id="main" class="page">
+    {{>partials/feedback.html}}
+    <h1>Playlist</h1>
+    {{#playlist}}<article class="list-row">{{>partials/cover.html}}<div><a href="{{detail_url}}"><strong>{{title}}</strong></a><p>{{author}}</p></div>
+    <div class="actions"><a class="button primary" href="{{read_url}}">Read</a>
+    <form method="post" action="/playlist/remove"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="book_id" value="{{id}}"><button class="button">Remove</button></form></div></article>{{/playlist}}
+    {{^playlist}}<p class="empty">Your playlist is empty. <a href="/">Find a book to add</a>.</p>{{/playlist}}
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

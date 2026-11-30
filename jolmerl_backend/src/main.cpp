@@ -1,7 +1,11 @@
-#include <iostream>
+#include <crow.h>
 
-int main() {
-    std::cout << "E-Library backend scaffold (C++17).\n"
-              << "Crow routes, linked lists and persistence are not implemented yet.\n";
-    return 0;
+#include "routes/BookRoutes.h"
+
+int main()
+{
+    crow::mustache::set_global_base(JOLMERL_FRONTEND_DIR "/templates");
+    crow::SimpleApp app;
+    registerBookRoutes(app);
+    app.bindaddr("127.0.0.1").port(8080).run();
 }

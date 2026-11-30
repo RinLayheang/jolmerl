@@ -2,17 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in · E-Library</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sign in | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="stylesheet" href="/static/css/pages.css">
+  <script src="/static/js/ui.js" defer></script>
 </head>
-<body>
-  {{>partials/header.html}}
-  <main class="page"><h1>Sign in</h1>
-  <p class="scaffold-note">Template scaffold: Sign-in form and validation. This screen is not implemented yet.</p>
+<body class="auth-page">
+  <header class="auth-header"><a class="brand" href="/"><span aria-hidden="true">&#10070;</span> JolMerl</a><a href="/">Browse library</a></header>
+  <main id="main" class="auth-main">
+    <section class="form-panel auth" aria-labelledby="auth-title"><h1 id="auth-title">Sign in</h1>{{>partials/feedback.html}}
+    <form class="fields" method="post" action="/login"><input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    <label>Username<input name="username" value="{{username}}" autocomplete="username" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="button primary">Sign in</button></form><p class="auth-switch">New to JolMerl? <a href="/register">Create an account</a></p>
+    </section>
+    {{#is_demo}}<details class="demo-access"><summary>Demo sign-in details</summary><p>Use <strong>reader</strong> or <strong>admin</strong> with password <code>jolmerl-demo</code>.</p></details>{{/is_demo}}
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>
