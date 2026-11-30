@@ -3,22 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Write a Book | JolMerl</title>
+  <title>Writing | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="stylesheet" href="/static/css/pages.css">
   <script src="/static/js/ui.js" defer></script>
+  <script src="/static/js/editor.js" defer></script>
 </head>
 <body>
   {{>partials/header.html}}
   <main id="main" class="page">
     {{>partials/feedback.html}}
-    <header class="page-header"><h1>Write a Book</h1><a href="/custom-book">Import a book</a></header>
-    <form class="fields form-panel writing" method="post" action="/write-book"><input type="hidden" name="csrf_token" value="{{csrf_token}}">
-    {{#story}}<label>Title<input name="title" value="{{title}}" required maxlength="120"></label>
-    <label>Category<input name="category" value="{{category}}" required maxlength="50"></label>
-    <label>Manuscript<textarea name="content" required rows="16" maxlength="100000">{{content}}</textarea></label>{{/story}}
-    <div class="actions"><button class="button" name="intent" value="draft">Save draft</button><button class="button primary" name="intent" value="publish">Publish</button></div></form>
+    <a class="back" href="/write-book">← My writing</a>
+    <form class="editor" id="editor" method="post" action="/write-book"><input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    {{#story}}<input type="hidden" name="draft_id" value="{{draft_id}}">
+    <div class="editor-bar">
+      <span class="editor-stats"><span id="word-count"></span> <span id="page-count"></span></span>
+      <span id="save-status" role="status"></span>
+      <span class="editor-tools" hidden>
+        <button type="button" class="button" id="add-chapter">Add chapter</button>
+        <button type="button" class="button" id="toggle-preview" aria-pressed="false">Preview</button>
+        <button type="button" class="button" id="toggle-focus" aria-pressed="false">Focus mode</button>
+      </span>
+      <span class="actions"><button class="button" name="intent" value="draft" formnovalidate>Save draft</button><button class="button primary" name="intent" value="publish" id="publish">Publish</button></span>
+    </div>
+    <div class="paper editor-paper">
+      <label class="sr-only" for="title">Title</label><input class="editor-title" id="title" name="title" value="{{title}}" placeholder="Book title" required maxlength="120">
+      <label class="editor-category">Category<input name="category" value="{{category}}" placeholder="For example: Adventure" required maxlength="50"></label>
+      <label class="sr-only" for="content">Your story</label><textarea id="content" name="content" placeholder="Start writing your story..." required maxlength="100000">{{content}}</textarea>
+      <div class="paper-text" id="preview" hidden></div>
+    </div>{{/story}}
+    </form>
   </main>
+  {{>partials/footer.html}}
 </body>
 </html>

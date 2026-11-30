@@ -71,7 +71,7 @@ On Linux or macOS, use `python3 -m venv .venv` and `.venv/bin/python` for the in
 
 The demo starts with 14 sample books. To verify the reader flow, sign in as `reader` and open **The Last Lighthouse** from **Reading History**. It should resume at page 2. Open **A Map of Small Things** from **Playlist** to try the PDF controls. Sign in as `admin` to try uploading a UTF-8 TXT file, editing its metadata, and deleting the test book.
 
-Demo accounts you create, uploads, drafts, catalog edits, and progress reset when the Python process restarts.
+Demo accounts you create, uploads, profile changes, view counts, catalog edits, and progress reset when the Python process restarts. Drafts of the `reader` and `admin` accounts are kept in `jolmerl_frontend/mockups/.demo_drafts.json` (not committed).
 
 ## Build and run the C++ Crow preview
 

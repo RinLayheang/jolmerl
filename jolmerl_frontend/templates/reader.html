@@ -14,7 +14,8 @@
   <main id="main" class="page">
     {{>partials/feedback.html}}
     <div class="reader">{{#book}}<a class="back" href="{{detail_url}}">← Book details</a><h1>{{title}}</h1><p class="byline">{{author}}</p>{{/book}}
-    <article class="reading-content">{{content}}</article>{{>partials/reader_controls.html}}</div>
+    <article class="paper" aria-label="Page {{page}}"><div class="paper-text">{{content}}</div><span class="paper-number" aria-hidden="true">{{page}}</span></article>{{>partials/reader_controls.html}}</div>
   </main>
+  {{>partials/footer.html}}
 </body>
 </html>

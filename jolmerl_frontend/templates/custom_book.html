@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Import a book | JolMerl</title>
+  <title>Upload a book | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="stylesheet" href="/static/css/pages.css">
@@ -13,13 +13,15 @@
   {{>partials/header.html}}
   <main id="main" class="page">
     {{>partials/feedback.html}}
-    <a class="back" href="/write-book">← Write a Book</a><h1>Import a book</h1>
+    <a class="back" href="/write-book">← Write a Book</a><h1>Upload a book</h1>
     <form class="fields form-panel" method="post" action="/custom-book" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{csrf_token}}">
+    <label>Book file (PDF or TXT, up to 5 MB)<input name="file" type="file" accept=".txt,.pdf" required></label>
     <label>Title<input name="title" value="{{title}}" required maxlength="120"></label>
     <label>Author<input name="author" value="{{author}}" required maxlength="80"></label>
     <label>Category<input name="category" value="{{category}}" required maxlength="50"></label>
-    <label>Book file<input name="file" type="file" accept=".txt,.pdf" required></label>
-    <button class="button primary">Import book</button></form>
+    <label>Description (optional)<textarea name="description" rows="3" maxlength="1500">{{description}}</textarea></label>
+    <button class="button primary">Upload and post</button></form>
   </main>
+  {{>partials/footer.html}}
 </body>
 </html>
