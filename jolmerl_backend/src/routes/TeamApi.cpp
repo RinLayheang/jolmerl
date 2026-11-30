@@ -155,7 +155,7 @@ bool addSampleBooks(string& error)
 // ----- reading history: one History list for each user -----
 
 struct UserHistory {
-    History list{0};
+    History list;
     bool damaged = false; // a damaged file is never saved over
 };
 

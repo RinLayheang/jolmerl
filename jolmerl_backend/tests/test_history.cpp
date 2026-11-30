@@ -27,7 +27,7 @@ string backwardIds(History& history) {
 }
 
 int main() {
-    History history(0); // start with 0 books
+    History history; // starts empty
     check(history.head == nullptr && history.tail == nullptr, "empty list");
 
     history.addOrUpdate("1", 1);

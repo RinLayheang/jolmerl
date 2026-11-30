@@ -22,7 +22,7 @@ bool listIs(History& history, const string& expected) {
 }
 
 int main() {
-    History a(0);
+    History a;
     check(!a.removeBook("1") && a.getSavedPage("1") == 0, "empty history is safe");
     a.clear();
     check(listIs(a, ""), "clear an empty history");
@@ -43,7 +43,7 @@ int main() {
     check(listIs(a, "") && a.current == nullptr, "remove the only one");
     check(a.addOrUpdate("7", 2) && listIs(a, "7"), "add after removing all");
 
-    History b(0);
+    History b;
     b.addOrUpdate("8", 3);
     a.clear();
     check(listIs(a, "") && listIs(b, "8"), "clear does not touch another user's history");

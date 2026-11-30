@@ -5,8 +5,8 @@ namespace jolmerl {
 Node::Node(string BID, int Lpage)
     :bookID(BID), lastPage(Lpage), prev(nullptr), next(nullptr) {}
 
-History::History(int value)
-    :size(value), head(nullptr), tail(nullptr), current(nullptr) {}
+History::History()
+    :size(0), head(nullptr), tail(nullptr), current(nullptr) {}
 
 History::~History()
 {
@@ -30,11 +30,14 @@ void History::clearNodes() //clear all node when we call destructor
 
 bool History::addOrUpdate(string BID, int Lpage){
 
-    // Look at every node, including the last one.
-    for (Node* c = head; c != nullptr; c = c->next) {
-        if (c->getbookid() == BID) {
-            c->lastPage = Lpage;
-            current = c;
+    //to check whether that book exist in this history or not
+    Node *c=head;
+    while(c!=nullptr){
+        if(c->getbookid()!=BID){
+            c=c->next;
+        }else if(c->getbookid()==BID){
+            c->lastPage=Lpage;
+            current=c;
             return true;
         }
     }
@@ -67,25 +70,39 @@ bool History::updatePage(string BID, int Lpage){
 }
 
 bool History::removeBook(string BID){
-    Node* cur = head;
-    while (cur != nullptr && cur->getbookid() != BID) {
-        cur = cur->next;
+        Node* cur=head;
+        while(cur!=nullptr && cur->getbookid()!=BID){
+            cur=cur->next;
+        }
+
+        if(cur==nullptr){
+            return false;
+        }
+
+        if(cur==head){                  // removing the first node
+            head=cur->next;
+            if(head!=nullptr) head->prev=nullptr;
+            else tail=nullptr;          // list became empty
+        }else if(cur==tail){            // removing the last node
+            tail=cur->prev;
+            tail->next=nullptr;
+        }else{                          // removing a middle node
+            cur->prev->next=cur->next;
+            cur->next->prev=cur->prev;
+        }
+
+        if(current==cur){
+            if(cur->next!=nullptr){
+                current=cur->next;
+            }else{
+                current=cur->prev;
+            }
+        }
+
+        delete cur;
+        size--;
+        return true;
     }
-    if (cur == nullptr) return false;     // empty list, or not found
-
-    if (cur->prev != nullptr) cur->prev->next = cur->next;
-    else head = cur->next;                // removing the first node
-
-    if (cur->next != nullptr) cur->next->prev = cur->prev;
-    else tail = cur->prev;                // removing the last node
-
-    // "current" must never point to a deleted node.
-    if (current == cur) current = cur->next != nullptr ? cur->next : cur->prev;
-
-    delete cur;
-    size--;
-    return true;
-}
 
 // Delete every record. The list can be used again afterwards.
 void History::clear(){
@@ -108,4 +125,3 @@ int History::getSavedPage(string BID) const{
         return false;
     }
 }
-
