@@ -3,9 +3,8 @@
 // The functions the Crow routes call. The names and arguments are the ones
 // agreed with the team (see jolmerl_frontend/TEMPLATE_VARIABLES.md).
 //
-// TeamApiPreview.cpp is a TEMPORARY version of these functions.
-// When a teammate's real function is ready, delete its temporary body there
-// and call the real one. The routes do not need to change.
+// TeamApi.cpp connects them to the real code: Library, History, FileManager,
+// AccountStore and SessionStore. Only sessions are lost when the server stops.
 
 #include <string>
 #include <vector>
@@ -15,12 +14,14 @@
 
 namespace jolmerl {
 
-// Liem: later forwards to Library::getAllBooks() and Library::findBook().
+// Liem: books from the Library linked list.
 // getAllBooks() returns the oldest book first.
 std::vector<Book> getAllBooks();
 const Book* findBook(int id); // nullptr if not found
 
-// Meas: accounts. Usernames are already lowercase when these are called.
+// Meas: accounts (real). Usernames are already lowercase when these are called.
+// Call startData() once before the server runs. It loads the books and accounts.
+bool startData(std::string& error);
 bool registerUser(const std::string& username, const std::string& password, std::string& error);
 const User* verifyLogin(const std::string& username, const std::string& password); // nullptr = failed
 const User* findUserById(int id);
@@ -32,5 +33,30 @@ void destroySession(const std::string& token);
 
 // A long random text, used for session and CSRF tokens.
 std::string randomToken();
+
+// ----- Check 2 -----
+// These names are SUGGESTIONS from the Check 2 guide. The team must agree them.
+
+// Liem: the Library, and the upload checks.
+int nextBookId();                    // an ID that no book has used
+bool addBook(const Book& book);      // false if the ID exists
+bool updateBook(const Book& book);   // replaces the book with the same ID
+void deleteBook(int id);
+// "txt" or "pdf" if the upload is allowed. Otherwise "" and a message in error.
+std::string checkUpload(const std::string& fileName, const std::string& content, std::string& error);
+std::vector<std::string> splitPages(const std::string& text, std::size_t pageSize = 1600);
+
+// Meas: files. Each returns false if it fails.
+bool saveBooks();                    // writes the Library to data/books.txt
+bool saveBookFile(int bookId, const std::string& type, const std::string& content,
+                  std::string& savedPath);
+bool readBookFile(const Book& book, std::string& content);
+bool removeBookFile(const Book& book);
+
+// An (history list) and Meas (saving it).
+void addToHistory(int userId, int bookId, int page); // adds, or updates the page
+int getSavedPage(int userId, int bookId);            // 0 = not read yet
+void removeFromAllHistories(int bookId);             // used when a book is deleted
+bool saveHistory(int userId);
 
 }

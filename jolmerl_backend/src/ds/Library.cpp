@@ -47,6 +47,7 @@ namespace jolmerl {
             // Step 5: Update the tail
             tail = newNode;
         }
+        size++;
         return true;
     }
 
@@ -97,42 +98,40 @@ namespace jolmerl {
     }
 
     void Library::deleteBook(int id){
-        Node* current=head;
-
-        if(size==1 && current->book.getID()==id){
-            head=nullptr;
-            tail=nullptr;
-            size--;
-            return;
+        // Step 1: search until we find the ID
+        Node* current = head;
+        while (current != nullptr && current->book.getID() != id) {
+            current = current->next;
         }
-        if(head==nullptr){
-            return;
+        if (current == nullptr) {
+            return; // empty list, or no book with this ID
         }
 
-        if(current->book.getID()==id){
-            head=head->next;
-            head->prev=nullptr;
-            delete current;
-            size--;
-            return;
+        // Step 2: connect the node before to the node after
+        if (current->prev != nullptr) {
+            current->prev->next = current->next;
+        } else {
+            head = current->next; // we delete the first node
         }
-        while(current!=tail){
-            if(current->book.getID()!=id){
-                current->prev->next = current->next;
-                current->next->prev = current->prev;
-                delete current;
-                size--;
-                return;
-            }
+
+        // Step 3: connect the node after to the node before
+        if (current->next != nullptr) {
+            current->next->prev = current->prev;
+        } else {
+            tail = current->prev; // we delete the last node
         }
-        if(current->book.getID()==id){
-            tail=tail->prev;
-            tail->next=nullptr;
-            delete current;
-            size--;
-            return;
+
+        // Step 4: free the memory
+        delete current;
+        size--;
+    }
+
+    std::vector<Book> Library::getAllBooks() const {
+        std::vector<Book> books;
+        for (Node* current = head; current != nullptr; current = current->next) {
+            books.push_back(current->book);
         }
-        return;
+        return books;
     }
 
 }

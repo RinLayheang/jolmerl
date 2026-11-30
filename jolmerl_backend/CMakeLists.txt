@@ -19,18 +19,38 @@ FetchContent_Declare(asio
   SOURCE_SUBDIR jolmerl-headers-only)
 FetchContent_MakeAvailable(crow asio)
 
-# Admin.cpp is left out for now: Admin.h does not compile (isAdmin is marked
-# override, but User::isAdmin is not virtual). Add it back when that is fixed.
+# Core code: no Crow. The server and the console test both use it.
+add_library(jolmerl_core STATIC
+  src/models/Book.cpp src/models/User.cpp src/models/Admin.cpp
+  src/ds/Library.cpp src/ds/History.cpp src/storage/FileManager.cpp
+  src/storage/AccountStore.cpp
+  src/utils/PasswordHash.cpp)
+target_include_directories(jolmerl_core PUBLIC src)
+target_compile_features(jolmerl_core PUBLIC cxx_std_17)
+if(WIN32)
+  target_link_libraries(jolmerl_core PUBLIC bcrypt) # Windows hashing and random numbers
+endif()
+
+# Console tests: build, then run  ctest --test-dir build --output-on-failure
+enable_testing()
+foreach(name storage library history history_ops)
+  add_executable(test_${name} tests/test_${name}.cpp)
+  target_link_libraries(test_${name} PRIVATE jolmerl_core)
+  add_test(NAME ${name} COMMAND test_${name})
+endforeach()
+
 add_executable(jolmerl_backend src/main.cpp
-  src/routes/WebUtils.cpp src/routes/BookView.cpp src/routes/TeamApiPreview.cpp
+  src/routes/WebUtils.cpp src/routes/Multipart.cpp src/routes/BookView.cpp
+  src/routes/TeamApi.cpp
   src/routes/BookRoutes.cpp src/routes/AuthRoutes.cpp src/routes/ReaderRoutes.cpp
-  src/routes/HistoryRoutes.cpp src/routes/PlaylistRoutes.cpp src/routes/AdminRoutes.cpp
-  src/models/Book.cpp src/models/User.cpp)
+  src/routes/HistoryRoutes.cpp src/routes/PlaylistRoutes.cpp src/routes/AdminRoutes.cpp)
+target_link_libraries(jolmerl_backend PRIVATE jolmerl_core)
 target_include_directories(jolmerl_backend PRIVATE src)
 target_include_directories(jolmerl_backend SYSTEM PRIVATE
   "${crow_SOURCE_DIR}/include" "${asio_SOURCE_DIR}/asio/include")
 target_compile_definitions(jolmerl_backend PRIVATE ASIO_STANDALONE
   "JOLMERL_FRONTEND_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/../jolmerl_frontend\""
+  "JOLMERL_DATA_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/data\""
   "CROW_STATIC_DIRECTORY=\"${CMAKE_CURRENT_SOURCE_DIR}/../jolmerl_frontend/static/\"")
 target_link_libraries(jolmerl_backend PRIVATE Threads::Threads)
 if(WIN32)

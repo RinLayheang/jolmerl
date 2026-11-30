@@ -32,6 +32,7 @@ std::string field(const crow::query_string& form, const char* name); // "" if mi
 struct Page {
     crow::mustache::context context;
     std::string newCsrfToken; // set only when the browser has none yet
+    bool clearMessage = false;
 };
 Page makePage(const crow::request& request, const std::string& activeUrl);
 
@@ -39,6 +40,15 @@ crow::response render(const char* templateName, Page& page, int status = 200);
 crow::response errorPage(const crow::request& request, int status,
                          const std::string& heading, const std::string& detail);
 crow::response redirect(const std::string& location); // HTTP 303
+
+// A short message shown on the next page, for example after saving a book.
+// code is "saved" or "deleted".
+crow::response redirectWithMessage(const std::string& location, const std::string& code);
+// Puts that message on the page (once).
+void takeMessage(const crow::request& request, Page& page);
+
+// A positive number from an address, or -1.
+int parseId(const std::string& text);
 
 // True if the POST form has this browser's CSRF token.
 bool validCsrf(const crow::request& request, const crow::query_string& form);

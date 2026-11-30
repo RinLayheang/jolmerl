@@ -9,6 +9,7 @@ namespace web {
 const char* const sessionCookie = "jm_session";
 const char* const csrfCookie = "jm_csrf";
 const char* const nextCookie = "jm_next";
+namespace { const char* const messageCookie = "jm_message"; }
 
 string cookie(const crow::request& request, const string& name)
 {
@@ -109,6 +110,8 @@ crow::response render(const char* templateName, Page& page, int status)
     response.set_header("Cache-Control", "no-store");
     if (!page.newCsrfToken.empty())
         setCookie(response, csrfCookie, page.newCsrfToken);
+    if (page.clearMessage)
+        clearCookie(response, messageCookie);
     return response;
 }
 
@@ -126,6 +129,31 @@ crow::response redirect(const string& location)
     crow::response response(303);
     response.set_header("Location", location);
     return response;
+}
+
+crow::response redirectWithMessage(const string& location, const string& code)
+{
+    crow::response response = redirect(location);
+    setCookie(response, messageCookie, code);
+    return response;
+}
+
+void takeMessage(const crow::request& request, Page& page)
+{
+    // Only known codes are used, so the cookie cannot put its own text on a page.
+    const string code = cookie(request, messageCookie);
+    if (code == "saved")
+        page.context["message"] = "Book saved.";
+    else if (code == "deleted")
+        page.context["message"] = "Book deleted.";
+    page.clearMessage = !code.empty();
+}
+
+int parseId(const string& text)
+{
+    if (text.empty() || text.size() > 9 || text.find_first_not_of("0123456789") != string::npos)
+        return -1;
+    return stoi(text);
 }
 
 bool validCsrf(const crow::request& request, const crow::query_string& form)

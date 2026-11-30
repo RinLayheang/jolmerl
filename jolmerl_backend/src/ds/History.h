@@ -28,7 +28,7 @@ public:
     Node *head, *tail, *current;
 
     //constructor use to initialize variable 
-    History(int value);
+    History();
 
     //destructor
     ~History();
@@ -40,5 +40,11 @@ public:
     bool updatePage(string BID, int Lpage);
     bool removeBook(string BID);
     bool search(string BID);
+    void clear();
+    int getSavedPage(string BID) const;
+
+    // A copy would delete the same nodes twice.
+    History(const History&) = delete;
+    History& operator=(const History&) = delete;
 };
 }

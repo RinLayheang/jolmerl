@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "models/Book.h"
 
 namespace jolmerl {
@@ -50,6 +52,8 @@ namespace jolmerl {
             const string& description
         );
         void deleteBook(int id);
+        std::vector<Book> getAllBooks() const; // oldest first
+        int getSize() const { return size; }
     };
 
 }
