@@ -1,29 +1,37 @@
 #include "User.h"
-#include<stdexcept>
-#include<utility>
+
+#include <stdexcept>
+#include <utility>
 
 using namespace std;
 
-namespace jolmerl{
-    void requireText(const string& value, const char* field){
-        if(value.find_first_not_of("\t\r\t") == value.npos){
-            throw invalid_argument(string("User ") + field + " must not be empty");
-        }
-    }
-    void require(bool valid, string message){
-        if(!valid){
-            throw invalid_argument(message);
-        }
-    }
+namespace jolmerl {
+namespace {
 
-    User::User(int id, string username, string password, string role):
-        id_(id),
-        username_(std::move(username)),
-        password_(std::move(password)),
-        role_(std::move(role)){
-            require(id_>=0, "User ID must be 0 or more");
-            requireText(username_, "username");
-            requireText(password_, "password");
-            require(role_ == "user" || role_ == "admin", "User role must be user or admin");
-        }
+void require(bool valid, const char* message)
+{
+    if (!valid)
+        throw invalid_argument(message);
+}
+
+// Not empty, and not only spaces, tabs or line breaks.
+bool hasText(const string& value)
+{
+    return value.find_first_not_of(" \t\r\n") != string::npos;
+}
+
+}
+
+User::User(int id, string username, string passwordHash, string role)
+    : id_(id),
+      username_(std::move(username)),
+      passwordHash_(std::move(passwordHash)),
+      role_(std::move(role))
+{
+    require(id_ >= 1, "User ID must be 1 or more");
+    require(hasText(username_), "User username must not be empty");
+    require(hasText(passwordHash_), "User password hash must not be empty");
+    require(role_ == "user" || role_ == "admin", "User role must be user or admin");
+}
+
 }

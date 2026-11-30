@@ -1,26 +1,32 @@
 #pragma once
-#include<string>
-using namespace std;
-namespace jolmerl{
-class User{
-public:
-    User() = default;
-    User(int id, string username, string password, string role ="user");
 
+#include <string>
+
+using namespace std;
+
+namespace jolmerl {
+
+// One account. The data is private and read through functions (encapsulation).
+// It never holds the real password, only the password hash.
+class User {
+public:
+    // Throws invalid_argument if a value is not valid.
+    User(int id, string username, string passwordHash, string role = "user");
     virtual ~User() = default;
 
-    int id() const{return id_;}
-    const string& username() const{return username_;}
-    const string& password() const{return password_;}
-    const string& role() const{return role_;}
+    int id() const { return id_; }
+    const string& username() const { return username_; }
+    const string& passwordHash() const { return passwordHash_; }
+    const string& role() const { return role_; }
 
-    bool isAdmin() const{return role_ == "admin";}
+    // virtual: a User pointer that holds an Admin calls Admin's version.
+    virtual bool isAdmin() const { return role_ == "admin"; }
 
-protected:
-    int id_ = 0;
+private:
+    int id_;
     string username_;
-    string password_;
-    string role_ = "user";
+    string passwordHash_;
+    string role_;
+};
 
-    };
 }

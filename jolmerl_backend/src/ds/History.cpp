@@ -30,28 +30,24 @@ void History::clearNodes() //clear all node when we call destructor
 
 bool History::addOrUpdate(string BID, int Lpage){
 
-    //to check whether that book exist in this history or not
-    Node *c=head;
-    while(c!=tail){
-        if(c->getbookid()!=BID){
-            c=c->next;
-        }else if(c->getbookid()==BID){
-            c->lastPage=Lpage;
-            current=c;
+    // Look at every node, including the last one.
+    for (Node* c = head; c != nullptr; c = c->next) {
+        if (c->getbookid() == BID) {
+            c->lastPage = Lpage;
+            current = c;
             return true;
         }
     }
 
-    Node* mybook= new Node(BID,Lpage);
-    if(size==0){
-        head=tail=current=mybook;
-        size++;
-    }else if(size>0){
-        mybook->next=head;
-        head->prev=mybook;
-        head=current=mybook;
-        size++;
+    Node* mybook = new Node(BID, Lpage);
+    if (head == nullptr) {          // check the pointer, not size
+        head = tail = current = mybook;
+    } else {                        // put the new book at the front
+        mybook->next = head;
+        head->prev = mybook;
+        head = current = mybook;
     }
+    size++;
     return true;
 }
 
@@ -59,38 +55,57 @@ string Node::getbookid(){ //due to book id is in private class, so we need a fun
     return bookID;
 }
 
-bool History::removeBook(string BID){
-    if(head==nullptr){
-            return false;
+bool History::updatePage(string BID, int Lpage){
+    if (Lpage < 1) return false;          // pages start at 1
+    for (Node* n = head; n != nullptr; n = n->next) {
+        if (n->getbookid() == BID) {
+            n->lastPage = Lpage;
+            return true;
         }
-
-        Node* cur=head;
-        while(cur!=nullptr && cur->getbookid()!=BID){
-            cur=cur->next;
-        }
-
-        if(cur==nullptr){
-            return false;
-        }
-
-        if(cur==head){                  // removing the first node
-            head=cur->next;
-            if(head!=nullptr) head->prev=nullptr;
-            else tail=nullptr;          // list became empty
-        }else if(cur==tail){            // removing the last node
-            tail=cur->prev;
-            tail->next=nullptr;
-        }else{                          // removing a middle node
-            cur->prev->next=cur->next;
-            cur->next->prev=cur->prev;
-        }
-
-        delete cur;
-        return true;
     }
+    return false;                         // this book is not in the history
+}
+
+bool History::removeBook(string BID){
+    Node* cur = head;
+    while (cur != nullptr && cur->getbookid() != BID) {
+        cur = cur->next;
+    }
+    if (cur == nullptr) return false;     // empty list, or not found
+
+    if (cur->prev != nullptr) cur->prev->next = cur->next;
+    else head = cur->next;                // removing the first node
+
+    if (cur->next != nullptr) cur->next->prev = cur->prev;
+    else tail = cur->prev;                // removing the last node
+
+    // "current" must never point to a deleted node.
+    if (current == cur) current = cur->next != nullptr ? cur->next : cur->prev;
+
+    delete cur;
+    size--;
+    return true;
+}
+
+// Delete every record. The list can be used again afterwards.
+void History::clear(){
+    clearNodes();   // frees the nodes and resets head, tail and current
+    size = 0;
+}
+
+// The saved page of a book, or 0 if the user has not read it.
+int History::getSavedPage(string BID) const{
+    for (Node* n = head; n != nullptr; n = n->next) {
+        if (n->getbookid() == BID) return n->lastPage;
+    }
+    return 0;
+}
 
     bool History::search(string BID){
-
+        for (Node* n = head; n != nullptr; n = n->next) {
+            if (n->getbookid() == BID) return true;
+        }
+        return false;
     }
 }
 
