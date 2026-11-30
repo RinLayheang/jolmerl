@@ -28,7 +28,7 @@ public:
     Node *head, *tail, *current;
 
     //constructor use to initialize variable 
-    History(int value);
+    History();
 
     //destructor
     ~History();

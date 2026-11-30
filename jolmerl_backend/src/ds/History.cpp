@@ -5,8 +5,8 @@ namespace jolmerl {
 Node::Node(string BID, int Lpage)
     :bookID(BID), lastPage(Lpage), prev(nullptr), next(nullptr) {}
 
-History::History(int value)
-    :size(value), head(nullptr), tail(nullptr), current(nullptr) {}
+History::History()
+    :size(0), head(nullptr), tail(nullptr), current(nullptr) {}
 
 History::~History()
 {
@@ -32,7 +32,7 @@ bool History::addOrUpdate(string BID, int Lpage){
 
     //to check whether that book exist in this history or not
     Node *c=head;
-    while(c!=tail){
+    while(c!=nullptr){
         if(c->getbookid()!=BID){
             c=c->next;
         }else if(c->getbookid()==BID){
@@ -60,10 +60,6 @@ string Node::getbookid(){ //due to book id is in private class, so we need a fun
 }
 
 bool History::removeBook(string BID){
-    if(head==nullptr){
-            return false;
-        }
-
         Node* cur=head;
         while(cur!=nullptr && cur->getbookid()!=BID){
             cur=cur->next;
@@ -85,7 +81,16 @@ bool History::removeBook(string BID){
             cur->next->prev=cur->prev;
         }
 
+        if(current==cur){
+            if(cur->next!=nullptr){
+                current=cur->next;
+            }else{
+                current=cur->prev;
+            }
+        }
+
         delete cur;
+        size--;
         return true;
     }
 
