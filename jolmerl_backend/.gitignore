@@ -5,3 +5,8 @@
 !/data/playlist/.gitkeep
 /data/books/*
 !/data/books/.gitkeep
+# Local data written by the server (ignored once removed from Git with git rm --cached)
+/data/users.txt
+/data/books.txt
+*.tmp
+*.bak

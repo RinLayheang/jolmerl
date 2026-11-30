@@ -2,7 +2,7 @@
 
 The production screens are in `templates/` and use Crow Mustache. Point Crow's template root to that directory and serve `static/` at `/static/`. Partial names include the path and extension, for example `{{>partials/header.html}}`. Render template values with escaped Mustache tags.
 
-The Python mock server and Crow use these same templates. Crow currently implements the Check 1 pages: Discover, book details, register, login, logout and the admin dashboard. Books and accounts are temporary sample data (see "Team function names"). Every other route below requires sign-in and shows "Coming soon" (HTTP 501). The rows below are the shared contract for backend integration. Keep identity, permissions, and book files in the server layer. Only public frontend assets belong in `static/`.
+The Python mock server and Crow use these same templates. Crow currently implements the Check 1 pages (Discover, book details, register, login, logout, admin dashboard) and the Check 2 pages (TXT/PDF reader; admin add, edit and delete). Books, book files, accounts and reading positions are saved in `jolmerl_backend/data/` through the team's code (see "Team function names"). History, playlist, writing, import and stories require sign-in and show "Coming soon" (HTTP 501). The rows below are the shared contract for backend integration. Keep identity, permissions, and book files in the server layer. Only public frontend assets belong in `static/`.
 
 ## Shared view model
 
@@ -70,7 +70,7 @@ Only the draft's owner may open, change or delete it. The reader shows each text
 
 ## Team function names
 
-Layheang reported that the team will follow these names. All are in `namespace jolmerl`. The routes call them through `jolmerl_backend/src/routes/TeamApi.h`. `TeamApiPreview.cpp` holds temporary versions until the real ones are ready.
+Layheang reported that the team will follow these names. All are in `namespace jolmerl`. The routes call them through `jolmerl_backend/src/routes/TeamApi.h`; `TeamApi.cpp` connects them to the core classes.
 
 | Owner | Function | Result |
 | --- | --- | --- |
@@ -90,9 +90,9 @@ Layheang reported that the team will follow these names. All are in `namespace j
 
 An: no function is needed for these Check 1 pages.
 
-### To connect a real function
+### Connected
 
-In `TeamApiPreview.cpp`, replace the temporary body with a call to the real function. When no temporary body is left, remove the sample data and demo accounts, and stop setting `is_demo` in `AuthRoutes.cpp`. `TeamApi.h` also has `randomToken()`, which the routes use for CSRF tokens; keep it or move it.
+All the Check 1 functions are connected. Books use `ds/Library` with `storage/FileManager`; accounts use `storage/AccountStore`; sessions use `utils/Session.h`. Call `startData` once at startup.
 
 ### Cookies and CSRF
 
@@ -106,9 +106,29 @@ All are `HttpOnly`, `SameSite=Lax` and `Path=/`. Add `Secure` if the site uses H
 
 ### Still open
 
-- Meas: which class or header will hold each function?
 - Meas: the register form sends `name`, but `User` has no name. Crow checks it and does not save it.
-- Meas: confirm the CSRF and cookie method above.
+- Meas: review the CSRF and cookie method above.
+
+## Check 2 function names (suggested, not yet agreed)
+
+These come from the Check 2 guide. The routes call them through `TeamApi.h`; `TeamApi.cpp` implements them with `Library`, `History` and `FileManager`.
+
+| Owner | Function in `TeamApi.h` | Note |
+| --- | --- | --- |
+| Liem | `nextBookId`, `addBook`, `updateBook`, `deleteBook` | forward to `Library`; an ID is never used twice |
+| Liem | `checkUpload(fileName, content, error)` | `"txt"`, `"pdf"` or `""` |
+| Liem | `splitPages(text, pageSize = 1600)` | TXT pages; a form feed starts a new page |
+| Meas | `saveBooks`, `saveBookFile`, `readBookFile`, `removeBookFile` | `false` on failure; the file name comes from the ID |
+| An, Meas | `addToHistory`, `getSavedPage` (0 = none), `removeFromAllHistories`, `saveHistory` | one position per user and book |
+
+Behaviour to agree:
+
+- The admin form has an extra field, `pages`, required for a new PDF, because C++ does not count PDF pages yet. Crow shows it with `ask_pdf_pages`; the Python demo does not.
+- Uploads are limited to 5 MB; a much larger request gets 413.
+- If saving fails, the earlier steps are undone.
+- Deleting a book removes its file and every saved position. Playlists come in Check 3.
+- Reader: `?page=` first, then the saved page, then 1, kept within the book. The PDF page number follows the Previous/Next buttons only.
+- Previous and next **book** from `source` come in Check 3.
 
 ## Team integration decisions
 

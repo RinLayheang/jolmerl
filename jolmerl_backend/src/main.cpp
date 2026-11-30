@@ -1,5 +1,6 @@
 #include <crow.h>
 
+#include <iostream>
 #include <string>
 
 #include "routes/AdminRoutes.h"
@@ -8,16 +9,12 @@
 #include "routes/HistoryRoutes.h"
 #include "routes/PlaylistRoutes.h"
 #include "routes/ReaderRoutes.h"
+#include "routes/TeamApi.h"
 #include "routes/WebUtils.h"
 
 int main()
 {
     crow::mustache::set_global_base(JOLMERL_FRONTEND_DIR "/templates");
-
-    // Load saved data here when Meas's loadBooks() and Liem's Library are ready:
-    //     jolmerl::Library library;
-    //     jolmerl::loadBooks("data/books.txt", library);
-    // Until then, routes/TeamApiPreview.cpp supplies temporary sample data.
 
     // Static files are served from jolmerl_frontend/static at /static/.
     // Nothing in jolmerl_backend/data is public.
@@ -37,6 +34,13 @@ int main()
                               "Return to Discover to browse the catalog.");
     });
 
-    // Local only: the temporary accounts are not safe to share on a network.
+    // Load the saved books and accounts. Stop if a file is damaged, so it is not overwritten.
+    std::string error;
+    if (!jolmerl::startData(error)) {
+        std::cerr << "Cannot start: " << error << std::endl;
+        return 1;
+    }
+
+    // Local only: this term project has no HTTPS and uses public demo accounts.
     app.bindaddr("127.0.0.1").port(8080).run();
 }

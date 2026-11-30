@@ -24,6 +24,9 @@ crow::json::wvalue bookView(const jolmerl::Book& book)
     row["description"] = book.getDescrip();
     row["detail_url"] = "/book/" + id;
     row["read_url"] = "/reader/" + id;
-    row["cover_url"] = "/static/img/demo/" + id + ".jpg";
+    // Only the 14 sample books (posted by nobody) have a picture.
+    // Added books show their title as a cover.
+    if (book.getPostedby() == 0 && book.getID() >= 1 && book.getID() <= 14)
+        row["cover_url"] = "/static/img/demo/" + id + ".jpg";
     return row;
 }

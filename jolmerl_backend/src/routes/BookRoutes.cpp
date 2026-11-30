@@ -73,16 +73,22 @@ crow::response discover(const crow::request& request)
 
 crow::response details(const crow::request& request, const string& id)
 {
-    const Book* book = nullptr;
-    // Accept only a short number, so stoi cannot fail.
-    if (!id.empty() && id.size() <= 9 && id.find_first_not_of("0123456789") == string::npos)
-        book = jolmerl::findBook(stoi(id));
+    const int number = web::parseId(id);
+    const Book* book = number < 0 ? nullptr : jolmerl::findBook(number);
     if (!book)
         return web::errorPage(request, 404, "Book not found",
                               "This book is unavailable. Return to Discover to browse the catalog.");
 
+    crow::json::wvalue view = bookView(*book);
+    // "Continue reading" when this user has a saved page.
+    if (const jolmerl::User* user = web::currentUser(request)) {
+        const int saved = jolmerl::getSavedPage(user->id(), book->getID());
+        if (saved > 0)
+            view["saved_page"] = saved;
+    }
+
     web::Page page = web::makePage(request, "/");
-    page.context["book"] = bookView(*book);
+    page.context["book"] = std::move(view);
     return web::render("book.html", page);
 }
 }
