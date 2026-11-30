@@ -1,8 +1,11 @@
 """Loopback-only JolMerl frontend preview. Start with python mockups/demo_server.py."""
 import argparse
 from collections import defaultdict
+from datetime import datetime
 from hmac import compare_digest
 from io import BytesIO
+import json
+import os
 from pathlib import Path
 import re
 from secrets import token_hex
@@ -26,8 +29,37 @@ accounts = {
 }
 playlists = defaultdict(list, {"reader": ["2", "4"]})
 histories = defaultdict(dict, {"reader": {"1": 2}})
-drafts = {}
 history_orders = {}
+
+# Drafts of the two built-in accounts are also saved to this file, so a writer can
+# continue after the demo restarts. Accounts made with Register disappear on
+# restart, so their drafts stay in memory only.
+DRAFTS_FILE = Path(os.environ.get("JOLMERL_DRAFTS_FILE", FRONTEND / "mockups" / ".demo_drafts.json"))
+SAVED_USERS = ("reader", "admin")
+TEXT_LIMIT = 100_000
+PAGE_SIZE = 1600
+
+
+def load_drafts():
+    try:
+        saved = json.loads(DRAFTS_FILE.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        saved = {}
+    except (OSError, ValueError):
+        print(f"Could not read {DRAFTS_FILE}. Starting without saved drafts.")
+        saved = {}
+    return defaultdict(dict, saved)
+
+
+drafts = load_drafts()  # username -> {draft id -> draft}
+
+
+def store_drafts():
+    saved = {name: drafts[name] for name in SAVED_USERS if name in drafts}
+    temporary = DRAFTS_FILE.with_suffix(".tmp")
+    temporary.write_text(json.dumps(saved, ensure_ascii=False, indent=2), encoding="utf-8")
+    temporary.replace(DRAFTS_FILE)  # replace in one step, so the file is never half written
+
 NAVIGATION = [
     ("Discover", "/", "discover"),
     ("Playlist", "/playlist", "playlist"),
@@ -55,7 +87,8 @@ def render(template, active="/", status=200, **context):
         dict(label=label, url=url, icon=icon, active=url == active)
         for label, url, icon in NAVIGATION if url != "/admin" or is_admin
     ]
-    model = dict(csrf_token=token, navigation=navigation, user=account, is_admin=is_admin, is_demo=True)
+    model = dict(csrf_token=token, navigation=navigation, user=account, is_admin=is_admin, is_demo=True,
+                 has_profile=True, profile_active=active == "/profile")
     if messages:
         model["message"] = messages[-1]
     model.update(context)
@@ -100,7 +133,9 @@ def book_view(book, source=""):
     book_id = book["id"]
     saved = histories[username()].get(book_id)
     suffix = f"&source={source}" if source else ""
-    return dict(book, detail_url=f"/book/{book_id}", saved_page=saved,
+    views = book.get("views", 0)
+    return dict(book, views_label=f"{views} view" if views == 1 else f"{views} views",
+                detail_url=f"/book/{book_id}", saved_page=saved,
                 read_url=f"/reader/{book_id}?page={saved or 1}{suffix}",
                 total_pages=len(book["pages"]), in_playlist=book_id in playlists[username()])
 
@@ -125,7 +160,65 @@ def discover():
 
 @app.get("/book/<book_id>")
 def details(book_id):
-    return render("book", book=book_view(lookup(book_id)))
+    book = lookup(book_id)
+    # Count one view for each book in a browser session, so refreshing does not add more.
+    viewed = session.get("viewed", [])
+    if book_id not in viewed:
+        book["views"] = book.get("views", 0) + 1
+        session["viewed"] = viewed + [book_id]
+    return render("book", book=book_view(book))
+
+
+def my_books(user):
+    return [book_view(book) for book in reversed(books.values()) if book.get("owner") == user]
+
+
+def show_profile(user, status=200, **context):
+    account = accounts[user]
+    saved = my_books(user)
+    profile = dict(name=account["name"], username=user, initial=account["name"][:1].upper(),
+                   role="Admin" if account["admin"] else "Reader",
+                   reading_count=str(len(histories[user])), playlist_count=str(len(playlists[user])),
+                   draft_count=str(len(drafts[user])), book_count=str(len(saved)))
+    return render("profile", active="/profile", status=status, profile=profile, my_books=saved, **context)
+
+
+@app.get("/profile")
+def profile_page():
+    user = username()
+    if not user:
+        return sign_in_to("/profile")
+    return show_profile(user)
+
+
+@app.post("/profile")
+def change_name():
+    user = username()
+    if not user:
+        return sign_in_to("/profile")
+    name = request.form.get("name", "").strip()
+    if not 1 <= len(name) <= 80:
+        return show_profile(user, status=400, error="Enter a name from 1 to 80 characters.")
+    accounts[user]["name"] = name
+    flash("Profile saved.")
+    return redirect_after_post("/profile")
+
+
+@app.post("/profile/password")
+def change_password():
+    user = username()
+    if not user:
+        return sign_in_to("/profile")
+    new = request.form.get("new_password", "")
+    if not check_password_hash(accounts[user]["password"], request.form.get("current_password", "")):
+        return show_profile(user, status=400, error="Your current password is not correct.")
+    if not 8 <= len(new) <= 128:
+        return show_profile(user, status=400, error="Use 8 to 128 characters for the new password.")
+    if new != request.form.get("confirm_password", ""):
+        return show_profile(user, status=400, error="The two new passwords do not match.")
+    accounts[user]["password"] = generate_password_hash(new)
+    flash("Password changed.")
+    return redirect_after_post("/profile")
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -270,10 +363,29 @@ def form_fields(names):
     return {name: request.form.get(name, "").strip() for name in names}
 
 
+def split_pages(content):
+    """Cut text into pages, at a paragraph, line or space when possible."""
+    pages = []
+    rest = content
+    while len(rest) > PAGE_SIZE:
+        cut = PAGE_SIZE
+        for mark in ("\n\n", "\n", " "):
+            found = rest.rfind(mark, PAGE_SIZE // 2, PAGE_SIZE + 1)
+            if found != -1:
+                cut = found
+                break
+        pages.append(rest[:cut].rstrip())
+        rest = rest[cut:].lstrip("\n ")
+    if rest or not pages:
+        pages.append(rest)
+    return pages
+
+
 def text_pages(content):
-    if not content.strip() or len(content) > 100_000:
+    content = content.replace("\r\n", "\n")
+    if not content.strip() or len(content) > TEXT_LIMIT:
         raise ValueError("Enter text between 1 and 100,000 characters.")
-    return [content[index:index + 1600] for index in range(0, len(content), 1600)]
+    return split_pages(content)
 
 
 def read_upload(existing):
@@ -322,46 +434,148 @@ def save_book(metadata, content, existing=None, story=False):
     return book
 
 
-@app.route("/write-book", methods=["GET", "POST"])
-def write_book():
+def draft_rows(user):
+    rows = []
+    for draft in sorted(drafts[user].values(), key=lambda item: item["updated"], reverse=True):
+        words = len(draft["content"].split())
+        rows.append(dict(id=draft["id"], title=draft["title"] or "Untitled draft",
+                         updated=draft["updated"][:16].replace("T", " "),
+                         words=f"{words} word" if words == 1 else f"{words} words"))
+    return rows
+
+
+def story_fields():
+    story = form_fields(("title", "category"))
+    # Keep the writer's own spacing. Browsers send line breaks as CR LF.
+    story["content"] = request.form.get("content", "").replace("\r\n", "\n")
+    story["draft_id"] = request.form.get("draft_id", "")
+    return story
+
+
+def check_lengths(story):
+    if len(story["title"]) > 120 or len(story["category"]) > 50:
+        raise ValueError("Keep the title under 120 and the category under 50 characters.")
+    if len(story["content"]) > TEXT_LIMIT:
+        raise ValueError("Keep the text under 100,000 characters.")
+
+
+def keep_draft(user, story):
+    """Create or update one draft and return it."""
+    check_lengths(story)
+    if not story["title"] and not story["content"].strip():
+        raise ValueError("Write a title or some text before saving.")
+    draft_id = story["draft_id"] or uuid4().hex
+    draft = dict(id=draft_id, title=story["title"], category=story["category"], content=story["content"],
+                 updated=datetime.now().isoformat(timespec="seconds"))
+    drafts[user][draft_id] = draft
+    store_drafts()
+    return draft
+
+
+def show_editor(story, status=200, **context):
+    return render("write_book", active="/write-book", status=status, story=[story], **context)
+
+
+@app.get("/write-book")
+def write_hub():
     user = username()
     if not user:
         return sign_in_to("/write-book")
-    story = drafts.get(user, dict(title="", category="", content=""))
-    if request.method == "GET":
-        return render("write_book", active="/write-book", story=[story])
-    story = form_fields(("title", "category", "content"))
+    rows, mine = draft_rows(user), my_books(user)
+    return render("write_hub", active="/write-book", drafts=rows, has_drafts=bool(rows),
+                  my_books=mine, has_books=bool(mine))
+
+
+@app.get("/write-book/new")
+def new_story():
+    if not username():
+        return sign_in_to("/write-book/new")
+    return show_editor(dict(draft_id="", title="", category="", content=""))
+
+
+@app.get("/write-book/<draft_id>")
+def continue_story(draft_id):
+    user = username()
+    if not user:
+        return sign_in_to("/write-book")
+    draft = drafts[user].get(draft_id)
+    if draft is None:
+        abort(404)
+    return show_editor(dict(draft, draft_id=draft_id))
+
+
+@app.post("/write-book")
+def save_story():
+    user = username()
+    if not user:
+        return sign_in_to("/write-book")
+    story = story_fields()
+    if story["draft_id"] and story["draft_id"] not in drafts[user]:
+        abort(404)  # already published or deleted, for example in another tab
+    intent = request.form.get("intent")
+    if intent not in ("draft", "publish"):
+        abort(400)
     try:
-        if not 1 <= len(story["title"]) <= 120 or not 1 <= len(story["category"]) <= 50:
-            raise ValueError("Enter a title and category within the field limits.")
+        if intent == "draft":
+            draft = keep_draft(user, story)
+            flash("Draft saved. You can continue later.")
+            return redirect_after_post(f'/write-book/{draft["id"]}')
+        check_lengths(story)
+        if not story["title"] or not story["category"]:
+            raise ValueError("Enter a title and category before publishing.")
         pages = text_pages(story["content"])
     except ValueError as error:
-        return render("write_book", active="/write-book", status=400, story=[story], error=str(error))
-    if request.form.get("intent") == "draft":
-        drafts[user] = story
-        flash("Draft saved.")
-        return redirect_after_post("/write-book")
-    if request.form.get("intent") != "publish":
-        abort(400)
+        return show_editor(story, status=400, error=str(error))
     book = save_book(dict(title=story["title"], category=story["category"], author=accounts[user]["name"],
-                          year="", description=story["content"][:160]),
+                          year="", description=story["content"].strip()[:160], owner=user),
                      dict(file_type="TXT", pdf=None, pages=pages), story=True)
-    drafts.pop(user, None)
+    if drafts[user].pop(story["draft_id"], None):
+        store_drafts()
     flash("Your book is now in the catalog.")
     return redirect_after_post(f'/book/{book["id"]}')
 
 
+@app.post("/write-book/autosave")
+def autosave_story():
+    user = username()
+    if not user:
+        return dict(error="Sign in again to save."), 401
+    story = story_fields()
+    if story["draft_id"] and story["draft_id"] not in drafts[user]:
+        return dict(error="This draft no longer exists."), 404
+    try:
+        draft = keep_draft(user, story)
+    except ValueError as error:
+        return dict(error=str(error)), 400
+    return dict(draft_id=draft["id"], saved_at=draft["updated"][11:16])
+
+
+@app.post("/write-book/<draft_id>/delete")
+def delete_draft(draft_id):
+    user = username()
+    if not user:
+        return sign_in_to("/write-book")
+    if drafts[user].pop(draft_id, None) is None:
+        abort(404)
+    store_drafts()
+    flash("Draft deleted.")
+    return redirect_after_post("/write-book")
+
+
 @app.route("/custom-book", methods=["GET", "POST"])
 def custom_book():
-    if not username():
+    user = username()
+    if not user:
         return sign_in_to("/custom-book")
     if request.method == "GET":
-        return render("custom_book", active="/write-book")
+        return render("custom_book", active="/write-book", author=accounts[user]["name"])
     try:
-        book = save_book(clean_metadata(), read_upload(None))
+        metadata = clean_metadata()
+        book = save_book(dict(metadata, owner=user), read_upload(None))
     except ValueError as error:
-        return render("custom_book", active="/write-book", status=400, error=str(error), **form_fields(("title", "author", "category")))
-    flash("Book imported.")
+        return render("custom_book", active="/write-book", status=400, error=str(error),
+                      **form_fields(("title", "author", "category", "description")))
+    flash("Book uploaded.")
     return redirect_after_post(f'/book/{book["id"]}')
 
 

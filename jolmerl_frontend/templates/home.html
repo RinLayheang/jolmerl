@@ -24,5 +24,6 @@
     {{^books}}<p class="empty">No books found. <a href="/">Browse the full catalog</a>.</p>{{/books}}</section>
     {{#has_more}}<section aria-labelledby="all-books"><h2 id="all-books">More to explore</h2><div class="book-grid">{{#more_books}}{{>partials/card.html}}{{/more_books}}</div></section>{{/has_more}}
   </main>
+  {{>partials/footer.html}}
 </body>
 </html>

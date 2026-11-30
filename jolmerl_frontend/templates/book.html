@@ -17,7 +17,7 @@
     <div class="detail">
       {{>partials/cover.html}}
       <div><h1>{{title}}</h1><p class="byline">{{author}}</p>
-        <p class="metadata">{{category}}{{#year}} · {{year}}{{/year}} · {{file_type}}</p>
+        <p class="metadata">{{category}}{{#year}} · {{year}}{{/year}} · {{file_type}}{{#views_label}} · <span class="views">{{views_label}}</span>{{/views_label}}</p>
         <p class="description">{{description}}</p>
         {{^catalog_preview}}<div class="actions"><a class="button primary" href="{{read_url}}">{{#saved_page}}Continue reading{{/saved_page}}{{^saved_page}}Read{{/saved_page}}</a>
         {{#in_playlist}}<a class="button" href="/playlist">View in playlist</a>{{/in_playlist}}
@@ -25,5 +25,6 @@
       </div>
     </div>{{/book}}
   </main>
+  {{>partials/footer.html}}
 </body>
 </html>

@@ -11,7 +11,11 @@ cmake --build build
 
 Use CMake 3.18 or newer and a C++17 compiler. Run `build/jolmerl_backend.exe` for MinGW, `build/Debug/jolmerl_backend.exe` for Visual Studio, or `build/jolmerl_backend` on Linux/macOS. Open [Discover on Crow](http://127.0.0.1:8080/).
 
-The Crow preview implements `GET /`, title/author search via `q`, category filtering via `category`, and `GET /book/:id`. Discover and book details use three shared catalog fixtures. Unknown book IDs return a styled HTTP 404. Login, reader, history, playlist, and admin routes still require integration. The Python preview remains available for testing those flows on port 8765.
+The Crow preview implements the Check 1 pages: `GET /` (search via `q`, filter via `category`), `GET /book/:id`, `/register`, `/login`, `POST /logout` and `GET /admin`. Reader, history, playlist, writing and admin book routes require sign-in and show "Coming soon". The Python preview remains available for those flows on port 8765.
+
+**Temporary data:** `src/routes/TeamApiPreview.cpp` supplies 14 sample books and the same demo accounts as the Python demo (`reader` and `admin`, shown on the login page). It is **not real security**: passwords are plain text in memory, and new accounts disappear when the server stops. Never type a real password. See "Team function names" in the frontend contract.
+
+`Admin.cpp` is left out of the build until `Admin.h` compiles.
 
 The first CMake configure downloads pinned Crow and Asio source archives. See [dependency setup](external/README.md) for local source overrides.
 

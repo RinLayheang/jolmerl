@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>My profile | JolMerl</title>
+  <link rel="stylesheet" href="/static/css/base.css">
+  <link rel="stylesheet" href="/static/css/components.css">
+  <link rel="stylesheet" href="/static/css/pages.css">
+  <script src="/static/js/ui.js" defer></script>
+</head>
+<body>
+  {{>partials/header.html}}
+  <main id="main" class="page">
+    {{>partials/feedback.html}}
+    <header class="page-header"><h1>My profile</h1></header>
+    {{#profile}}<section class="form-panel profile-card" aria-label="Account summary">
+      <span class="avatar" aria-hidden="true">{{initial}}</span>
+      <div><h2 class="profile-name">{{name}}</h2><p class="byline">@{{username}} · {{role}}</p></div>
+    </section>
+    <ul class="stats">
+      <li><a href="/history"><strong>{{reading_count}}</strong><span>In history</span></a></li>
+      <li><a href="/playlist"><strong>{{playlist_count}}</strong><span>In playlist</span></a></li>
+      <li><a href="/write-book"><strong>{{draft_count}}</strong><span>Drafts</span></a></li>
+      <li><a href="#posted"><strong>{{book_count}}</strong><span>Posted books</span></a></li>
+    </ul>{{/profile}}
+    <div class="profile-forms">
+      <form class="fields form-panel" method="post" action="/profile"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><h2 class="section-title">Edit profile</h2>
+      {{#profile}}<label>Name<input name="name" value="{{name}}" autocomplete="name" required maxlength="80"></label>{{/profile}}
+      <button class="button primary">Save profile</button></form>
+      <form class="fields form-panel" method="post" action="/profile/password"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><h2 class="section-title">Change password</h2>
+      <label>Current password<input name="current_password" type="password" autocomplete="current-password" required></label>
+      <label>New password<input name="new_password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label>
+      <label>New password again<input name="confirm_password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label>
+      <button class="button">Change password</button></form>
+    </div>
+    <section aria-labelledby="posted" class="profile-books"><h2 id="posted" class="section-title">My posted books</h2>
+    {{#my_books}}<article class="list-row">{{>partials/cover.html}}<div><a href="{{detail_url}}"><strong>{{title}}</strong></a><p>{{category}} · {{file_type}} · {{views_label}}</p></div></article>{{/my_books}}
+    {{^my_books}}<p class="empty">No posted books yet. <a href="/write-book">Write or upload one</a>.</p>{{/my_books}}</section>
+  </main>
+  {{>partials/footer.html}}
+</body>
+</html>

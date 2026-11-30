@@ -2,13 +2,13 @@
 
 The production screens are in `templates/` and use Crow Mustache. Point Crow's template root to that directory and serve `static/` at `/static/`. Partial names include the path and extension, for example `{{>partials/header.html}}`. Render template values with escaped Mustache tags.
 
-The Python mock server and Crow use these same templates. Crow currently implements Discover and book details with fixture books. The remaining rows below are the proposed shared contract for backend integration. Keep identity, permissions, and book files in the server layer. Only public frontend assets belong in `static/`.
+The Python mock server and Crow use these same templates. Crow currently implements the Check 1 pages: Discover, book details, register, login, logout and the admin dashboard. Books and accounts are temporary sample data (see "Team function names"). Every other route below requires sign-in and shows "Coming soon" (HTTP 501). The rows below are the shared contract for backend integration. Keep identity, permissions, and book files in the server layer. Only public frontend assets belong in `static/`.
 
 ## Shared view model
 
 Every rendered page expects `navigation` (array of `label`, `url`, `icon`, and `active`), `user` (truthy when signed in), and `csrf_token`. Use icon keys `discover`, `playlist`, `history`, `write`, and `admin`. Show the admin item only to admins and enforce the role in the route handlers. Include `message` or `error` as plain text when applicable. Set `is_demo` only in the local preview.
 
-The fixture-backed Crow preview sets `catalog_preview` to hide account and book actions while their Crow routes are pending. Leave this flag unset when those actions are available.
+Crow no longer sets `catalog_preview`; account and book actions are shown.
 
 A book row contains `id`, `title`, `author`, `category`, `year`, `file_type`, `description`, optional `cover_url`, `detail_url`, and `read_url`. Include `saved_page` when there is a resume point, `total_pages` for the history list, and `in_playlist` for book details. Validate asset URLs and generate links server-side. Page numbers start at 1.
 
@@ -48,6 +48,67 @@ All POST forms send `csrf_token`. On successful writes, redirect with HTTP 303. 
 | `/admin/books/:id/delete` | CSRF token only |
 
 Save the requested page when rendering the reader. The PDF screen updates progress through JolMerl's Previous/Next controls. A native PDF viewer does not expose its internal scroll position to the app.
+
+## Profile, views and writing (Python demo only for now)
+
+Crow does not implement these yet. It does not set `has_profile` or `views_label`, so the profile link and view count stay hidden there. Each POST form sends `csrf_token`.
+
+| Route | Template or result | Data or form fields |
+| --- | --- | --- |
+| GET `/profile` | `profile.html` | `profile` (`name`, `username`, `role`, `initial`, `reading_count`, `playlist_count`, `draft_count`, `book_count`), `my_books` |
+| POST `/profile` | redirect | `name` |
+| POST `/profile/password` | redirect | `current_password`, `new_password`, `confirm_password` |
+| GET `/book/:id` | `book.html` | `book.views_label`; one view per book in a browser session |
+| GET `/write-book` | `write_hub.html` (replaces the editor at this address) | `drafts` (`id`, `title`, `words`, `updated`), `has_drafts`, `my_books`, `has_books` |
+| GET `/write-book/new`, `/write-book/:draft_id` | `write_book.html` | `story` (`draft_id`, `title`, `category`, `content`) |
+| POST `/write-book` | redirect | `draft_id` (empty for new), `title`, `category`, `content`, `intent`. A draft needs a title or text; publishing needs all three |
+| POST `/write-book/autosave` | JSON `draft_id`, `saved_at`, or `error` | the same fields |
+| POST `/write-book/:draft_id/delete` | redirect | CSRF token only |
+| `/custom-book` | `custom_book.html` | as below, plus optional `description` |
+
+Only the draft's owner may open, change or delete it. The reader shows each text page on an A4-shaped sheet.
+
+## Team function names
+
+Layheang reported that the team will follow these names. All are in `namespace jolmerl`. The routes call them through `jolmerl_backend/src/routes/TeamApi.h`. `TeamApiPreview.cpp` holds temporary versions until the real ones are ready.
+
+| Owner | Function | Result |
+| --- | --- | --- |
+| Liem | `bool Library::addBook(const Book& book)` | in the code; used from Check 2 |
+| Liem | `const Book* Library::findBook(int id) const` | `nullptr` if not found |
+| Liem | `bool Library::updateBook(...)` | in the code; used from Check 2 |
+| Liem | `void Library::deleteBook(int id)` | in the code; used from Check 2 |
+| Liem | `vector<Book> Library::getAllBooks() const` | **new**; oldest book first |
+| Liem | `Book` getters: `getID`, `getTitle`, `getAuthor`, `getCategory`, `getFiletype`, `getYear`, `getDescrip` | keep these names |
+| Meas | `bool loadBooks(const string& path, Library& library)` | load at startup |
+| Meas | `bool registerUser(const string& username, const string& password, string& error)` | `false` and a message on failure; the username arrives in lowercase |
+| Meas | `const User* verifyLogin(const string& username, const string& password)` | `nullptr` = failed |
+| Meas | `const User* findUserById(int id)` | `nullptr` if not found; the pointer must stay valid |
+| Meas | `string createSession(int userId)` | long random token |
+| Meas | `int findUserId(const string& token)` | `-1` = not signed in |
+| Meas | `void destroySession(const string& token)` | logout |
+
+An: no function is needed for these Check 1 pages.
+
+### To connect a real function
+
+In `TeamApiPreview.cpp`, replace the temporary body with a call to the real function. When no temporary body is left, remove the sample data and demo accounts, and stop setting `is_demo` in `AuthRoutes.cpp`. `TeamApi.h` also has `randomToken()`, which the routes use for CSRF tokens; keep it or move it.
+
+### Cookies and CSRF
+
+| Cookie | Use |
+| --- | --- |
+| `jm_session` | session token; replaced at login and removed at logout |
+| `jm_csrf` | random token that each POST form must send as `csrf_token`, also before login |
+| `jm_next` | local path to return to after sign-in |
+
+All are `HttpOnly`, `SameSite=Lax` and `Path=/`. Add `Secure` if the site uses HTTPS.
+
+### Still open
+
+- Meas: which class or header will hold each function?
+- Meas: the register form sends `name`, but `User` has no name. Crow checks it and does not save it.
+- Meas: confirm the CSRF and cookie method above.
 
 ## Team integration decisions
 

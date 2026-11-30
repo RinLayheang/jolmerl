@@ -18,5 +18,6 @@
     <div class="actions"><a class="button" href="/admin/books/{{id}}/edit">Edit</a><form method="post" action="/admin/books/{{id}}/delete" data-confirm="Delete this story?"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><button class="button danger">Delete</button></form></div></article>{{/stories}}
     {{^stories}}<p class="empty">No stories have been published.</p>{{/stories}}
   </main>
+  {{>partials/footer.html}}
 </body>
 </html>

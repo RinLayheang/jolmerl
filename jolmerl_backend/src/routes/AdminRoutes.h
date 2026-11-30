@@ -1,4 +1,6 @@
 #pragma once
-// AdminRoutes: planned Crow route registration.
-// Read request -> authenticate/authorize -> call core -> render template.
-// Route signatures and handlers are not implemented yet.
+
+#include <crow.h>
+
+// /admin pages. Every route checks the admin role.
+void registerAdminRoutes(crow::SimpleApp& app);

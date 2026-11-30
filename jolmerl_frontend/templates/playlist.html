@@ -19,5 +19,6 @@
     <form method="post" action="/playlist/remove"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="book_id" value="{{id}}"><button class="button">Remove</button></form></div></article>{{/playlist}}
     {{^playlist}}<p class="empty">Your playlist is empty. <a href="/">Find a book to add</a>.</p>{{/playlist}}
   </main>
+  {{>partials/footer.html}}
 </body>
 </html>

@@ -1,0 +1,29 @@
+#include "BookView.h"
+
+#include <algorithm>
+#include <cctype>
+#include <string>
+
+using namespace std;
+
+crow::json::wvalue bookView(const jolmerl::Book& book)
+{
+    const string id = to_string(book.getID());
+    string fileType = book.getFiletype();
+    transform(fileType.begin(), fileType.end(), fileType.begin(),
+              [](unsigned char ch) { return static_cast<char>(toupper(ch)); });
+
+    crow::json::wvalue row;
+    row["id"] = id;
+    row["title"] = book.getTitle();
+    row["author"] = book.getAuthor();
+    row["category"] = book.getCategory();
+    if (book.getYear() != 0)
+        row["year"] = book.getYear();
+    row["file_type"] = fileType;
+    row["description"] = book.getDescrip();
+    row["detail_url"] = "/book/" + id;
+    row["read_url"] = "/reader/" + id;
+    row["cover_url"] = "/static/img/demo/" + id + ".jpg";
+    return row;
+}

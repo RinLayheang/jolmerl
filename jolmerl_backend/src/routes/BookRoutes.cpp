@@ -1,5 +1,7 @@
+// Discover (home and search), book details, and the write/import pages.
 #include "BookRoutes.h"
-#include "models/Book.h"
+#include "BookView.h"
+#include "WebUtils.h"
 
 #include <algorithm>
 #include <cctype>
@@ -14,33 +16,12 @@ namespace
 {
 using jolmerl::Book;
 
-// Sample books shared by Discover and Details until Library is wired in.
-// Arguments: id, title, author, category, filePath, fileType, totalPages,
-// postedBy, year, description. The file paths and page counts are placeholders.
-const vector<Book>& previewBooks()
-{
-    static const vector<Book> books{
-        {1, "The Last Lighthouse", "Mara Reyes", "Adventure", "data/books/1.txt", "txt", 3, 0,
-         2026, "A storm isolates a young keeper on a remote island."},
-        {2, "Letters from a Small Town", "Eli Navarro", "Literary", "data/books/2.txt", "txt", 3, 0,
-         2026, "A stack of old letters brings two neighbors together."},
-        {4, "A Map of Small Things", "Nora Bell", "Travel", "data/books/4.pdf", "pdf", 3, 0,
-         2026, "An illustrated guide to the overlooked details of a city."},
-    };
-    return books;
-}
+const size_t shelfSize = 7; // books on the "Recently Added" shelf
 
 string lower(string value)
 {
     transform(value.begin(), value.end(), value.begin(),
               [](unsigned char ch) { return static_cast<char>(tolower(ch)); });
-    return value;
-}
-
-string upper(string value)
-{
-    transform(value.begin(), value.end(), value.begin(),
-              [](unsigned char ch) { return static_cast<char>(toupper(ch)); });
     return value;
 }
 
@@ -50,95 +31,80 @@ string parameter(const crow::request& request, const char* name)
     return value ? value : "";
 }
 
-crow::mustache::context previewContext()
-{
-    crow::json::wvalue::list navigation;
-    navigation.emplace_back(crow::json::wvalue{
-        {"label", "Discover"}, {"url", "/"}, {"icon", "discover"}, {"active", true}});
-
-    crow::mustache::context context;
-    context["catalog_preview"] = true;
-    context["navigation"] = std::move(navigation);
-    return context;
-}
-
-crow::json::wvalue bookView(const Book& book)
-{
-    const string id = to_string(book.id());
-    crow::json::wvalue row;
-    row["id"] = id;
-    row["title"] = book.title();
-    row["author"] = book.author();
-    row["category"] = book.category();
-    if (book.year() != 0)
-        row["year"] = book.year();
-    row["file_type"] = upper(book.fileType());
-    row["description"] = book.description();
-    row["detail_url"] = "/book/" + id;
-    row["cover_url"] = "/static/img/demo/" + id + ".jpg";
-    return row;
-}
-
-crow::response renderPage(const char* name, const crow::mustache::context& context, int status = 200)
-{
-    crow::response response(status, crow::mustache::load(name).render(context));
-    response.set_header("Content-Type", "text/html; charset=utf-8");
-    return response;
-}
-
-crow::mustache::context discoverContext(const crow::request& request)
+crow::response discover(const crow::request& request)
 {
     const string query = parameter(request, "q");
     const string category = parameter(request, "category");
-    const string normalizedQuery = lower(query);
+    const string wanted = lower(query);
+    const bool filtered = !query.empty() || !category.empty();
+
+    const vector<Book> all = jolmerl::getAllBooks();
     set<string> categoryNames;
     crow::json::wvalue::list books;
-    for (const auto& book : previewBooks())
+    crow::json::wvalue::list moreBooks;
+    // Walk backwards so the newest book comes first.
+    for (auto book = all.rbegin(); book != all.rend(); ++book)
     {
-        categoryNames.insert(book.category());
-        const auto searchable = lower(book.title() + " " + book.author());
-        if ((!category.empty() && category != book.category()) ||
-            searchable.find(normalizedQuery) == string::npos)
+        categoryNames.insert(book->getCategory());
+        const string searchable = lower(book->getTitle() + " " + book->getAuthor());
+        if ((!category.empty() && category != book->getCategory()) ||
+            searchable.find(wanted) == string::npos)
             continue;
 
-        books.push_back(bookView(book));
+        if (filtered || books.size() < shelfSize)
+            books.push_back(bookView(*book));
+        else
+            moreBooks.push_back(bookView(*book));
     }
 
     crow::json::wvalue::list categories;
     for (const auto& name : categoryNames)
-    {
         categories.emplace_back(crow::json::wvalue{{"name", name}, {"selected", name == category}});
-    }
 
-    auto context = previewContext();
-    context["query"] = query;
-    context["shelf_title"] = query.empty() && category.empty() ? "Recently Added" : "Search results";
-    context["books"] = std::move(books);
-    context["categories"] = std::move(categories);
-    return context;
+    web::Page page = web::makePage(request, "/");
+    page.context["query"] = query;
+    page.context["shelf_title"] = filtered ? "Search results" : "Recently Added";
+    page.context["categories"] = std::move(categories);
+    page.context["has_more"] = !moreBooks.empty();
+    page.context["books"] = std::move(books);
+    page.context["more_books"] = std::move(moreBooks);
+    return web::render("home.html", page);
+}
+
+crow::response details(const crow::request& request, const string& id)
+{
+    const Book* book = nullptr;
+    // Accept only a short number, so stoi cannot fail.
+    if (!id.empty() && id.size() <= 9 && id.find_first_not_of("0123456789") == string::npos)
+        book = jolmerl::findBook(stoi(id));
+    if (!book)
+        return web::errorPage(request, 404, "Book not found",
+                              "This book is unavailable. Return to Discover to browse the catalog.");
+
+    web::Page page = web::makePage(request, "/");
+    page.context["book"] = bookView(*book);
+    return web::render("book.html", page);
 }
 }
 
 void registerBookRoutes(crow::SimpleApp& app)
 {
     CROW_ROUTE(app, "/")([](const crow::request& request) {
-        return renderPage("home.html", discoverContext(request));
+        return discover(request);
     });
 
-    CROW_ROUTE(app, "/book/<string>")([](const string& id) {
-        const auto& books = previewBooks();
-        const auto book = find_if(books.begin(), books.end(),
-                                  [&id](const Book& candidate) {
-                                      return to_string(candidate.id()) == id;
-                                  });
-        auto context = previewContext();
-        if (book == books.end())
-        {
-            context["heading"] = "Book not found";
-            context["detail"] = "This book is unavailable. Return to Discover to browse the catalog.";
-            return renderPage("error.html", context, 404);
-        }
-        context["book"] = bookView(*book);
-        return renderPage("book.html", context);
+    CROW_ROUTE(app, "/book/<string>")([](const crow::request& request, const string& id) {
+        return details(request, id);
+    });
+
+    // Extras (Final checkpoint).
+    CROW_ROUTE(app, "/write-book").methods(crow::HTTPMethod::Get, crow::HTTPMethod::Post)
+    ([](const crow::request& request) {
+        return web::notReady(request, web::Access::SignedIn, "/write-book", "/write-book");
+    });
+
+    CROW_ROUTE(app, "/custom-book").methods(crow::HTTPMethod::Get, crow::HTTPMethod::Post)
+    ([](const crow::request& request) {
+        return web::notReady(request, web::Access::SignedIn, "/write-book", "/custom-book");
     });
 }
