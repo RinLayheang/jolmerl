@@ -1,5 +1,44 @@
 #pragma once
+
 // Per-user doubly linked list; back/forward, resume, delete one/clear all.
 // TODO: implement owned nodes with previous/next pointers, head/tail, cleanup,
 // and safe empty/single-node operations. Do not substitute std::list.
-namespace jolmerl { class History; }
+#include<string>
+using namespace std;
+
+namespace jolmerl {
+class Node{
+private:
+    string bookID;
+
+public:
+
+    int lastPage;
+    Node *prev, *next;
+
+    Node(string BID, int Lpage);
+
+    //function to get book id and latpage since both are private
+    string getbookid();
+};
+
+class History{
+public:
+    int size;
+    Node *head, *tail, *current;
+
+    //constructor use to initialize variable 
+    History(int value);
+
+    //destructor
+    ~History();
+    //constructor
+
+    void clearNodes();
+
+    bool addOrUpdate(string BID, int Lpage);
+    bool updatePage(string BID, int Lpage);
+    bool removeBook(string BID);
+    bool search(string BID);
+};
+}
