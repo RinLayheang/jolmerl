@@ -1,2 +1,9 @@
 #include "Admin.h"
-// Model implementation will be added after interfaces are agreed.
+using namespace std;
+
+namespace jolmerl{
+    Admin::Admin(int id, string username, string password):
+    User(id, username, password, "admin"){
+        
+    }
+}
