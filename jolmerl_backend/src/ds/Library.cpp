@@ -1,7 +1,4 @@
 #include "Library.h"
-<<<<<<< HEAD
-// Custom doubly linked list implementation placeholder.
-=======
 
 using namespace std;
 
@@ -139,4 +136,3 @@ namespace jolmerl {
     }
 
 }
->>>>>>> 71d6189 (book_library_sievthing)

@@ -1,10 +1,4 @@
 #pragma once
-<<<<<<< HEAD
-// Doubly linked list of books; add/find/edit/remove.
-// TODO: implement owned nodes with previous/next pointers, head/tail, cleanup,
-// and safe empty/single-node operations. Do not substitute std::list.
-namespace jolmerl { class Library; }
-=======
 
 #include "models/Book.h"
 
@@ -34,6 +28,12 @@ namespace jolmerl {
         }
 
         ~Library();
+        
+        // Prevent unsafe copying and moving
+        Library(const Library&) = delete;
+        Library& operator=(const Library&) = delete;
+        Library(Library&&) = delete;
+        Library& operator=(Library&&) = delete;        
 
         bool addBook(const Book& book);
         const Book* findBook(int id) const;
@@ -53,4 +53,3 @@ namespace jolmerl {
     };
 
 }
->>>>>>> 71d6189 (book_library_sievthing)
