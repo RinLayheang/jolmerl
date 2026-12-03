@@ -13,6 +13,14 @@ History::~History()
     clearNodes();
 }
 
+string Node::getbookid(){ //due to book id is in private class, so we need a function to get it back
+    return bookID;
+}
+
+int Node::getlastpage(){ //due to book id is in private class, so we need a function to get it back
+    return lastPage;
+}
+
 void History::clearNodes() //clear all node when we call destructor
 {
     Node* node =head;
@@ -26,6 +34,7 @@ void History::clearNodes() //clear all node when we call destructor
     head = nullptr;
     tail = nullptr;
     current = nullptr;
+    size=0;
 }
 
 bool History::addOrUpdate(string BID, int Lpage){
@@ -53,10 +62,6 @@ bool History::addOrUpdate(string BID, int Lpage){
         size++;
     }
     return true;
-}
-
-string Node::getbookid(){ //due to book id is in private class, so we need a function to get it back
-    return bookID;
 }
 
 bool History::removeBook(string BID){
@@ -94,8 +99,20 @@ bool History::removeBook(string BID){
         return true;
     }
 
-    bool History::search(string BID){
-
+bool History::updatePage(string BID, int newpage){
+        Node *c=head;
+        if(c==nullptr){
+            return false;
+        }
+        while(c!=nullptr){
+            if(c->bookID==BID){
+                c->lastPage=newpage;
+                current=c;
+                return true;
+            }
+            c=c->next;
+        }
+        return false;
     }
 }
 
