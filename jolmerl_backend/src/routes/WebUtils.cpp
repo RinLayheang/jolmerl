@@ -75,7 +75,7 @@ Page makePage(const crow::request& request, const string& activeUrl)
         {"Discover", "/", "discover"},
         {"Playlist", "/playlist", "playlist"},
         {"Reading History", "/history", "history"},
-        {"Write a Book", "/write-book", "write"},
+        {"Upload a Book", "/custom-book", "write"},
         {"Admin", "/admin", "admin"},
     };
 

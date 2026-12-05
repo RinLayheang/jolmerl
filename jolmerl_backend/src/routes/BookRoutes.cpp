@@ -89,6 +89,7 @@ crow::response details(const crow::request& request, const string& id)
 
     web::Page page = web::makePage(request, "/");
     page.context["book"] = std::move(view);
+    web::takeMessage(request, page); // "Book saved." after an upload
     return web::render("book.html", page);
 }
 }
@@ -103,14 +104,12 @@ void registerBookRoutes(crow::SimpleApp& app)
         return details(request, id);
     });
 
-    // Extras (Final checkpoint).
+    // Writing in the browser is an extra (Final checkpoint). Opening the address
+    // goes to the upload page, which is in AdminRoutes.cpp with the saving code.
     CROW_ROUTE(app, "/write-book").methods(crow::HTTPMethod::Get, crow::HTTPMethod::Post)
     ([](const crow::request& request) {
-        return web::notReady(request, web::Access::SignedIn, "/write-book", "/write-book");
-    });
-
-    CROW_ROUTE(app, "/custom-book").methods(crow::HTTPMethod::Get, crow::HTTPMethod::Post)
-    ([](const crow::request& request) {
-        return web::notReady(request, web::Access::SignedIn, "/write-book", "/custom-book");
+        if (request.method == crow::HTTPMethod::Get)
+            return web::redirect("/custom-book");
+        return web::notReady(request, web::Access::SignedIn, "/custom-book", "/custom-book");
     });
 }
