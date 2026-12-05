@@ -150,6 +150,12 @@ void takeMessage(const crow::request& request, Page& page)
         page.context["message"] = "Removed from your history.";
     else if (code == "cleared")
         page.context["message"] = "Your history is cleared.";
+    else if (code == "added")
+        page.context["message"] = "Added to your playlist.";
+    else if (code == "already")
+        page.context["message"] = "This book is already in your playlist.";
+    else if (code == "dropped")
+        page.context["message"] = "Removed from your playlist.";
     page.clearMessage = !code.empty();
 }
 

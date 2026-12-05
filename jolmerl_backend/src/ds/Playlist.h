@@ -3,6 +3,7 @@
 // TODO: implement owned nodes with previous/next pointers, head/tail, cleanup,
 // and safe empty/single-node operations. Do not substitute std::list.
 #include<string>
+#include<vector>
 using namespace std;
 namespace jolmerl {
 
@@ -45,6 +46,9 @@ public:
     bool nextBook_P(string &BID, int &Lpage);
     bool containsBookinplaylist(string BID);
     bool selectBookfromplaylist(string BID);
+
+    // All book IDs from head to tail, for the playlist page and for saving.
+    vector<string> allBookIDs() const;
 
 };
 }

@@ -145,4 +145,12 @@ bool Playlist::selectBookfromplaylist(string BID){
     }
     return false;
 }
+
+vector<string> Playlist::allBookIDs() const{
+    vector<string> ids;
+    for(Book_playlist* c=head; c!=nullptr; c=c->next){
+        ids.push_back(c->bookID);
+    }
+    return ids;
+}
 }

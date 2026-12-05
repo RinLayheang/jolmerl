@@ -82,18 +82,25 @@ crow::response read(const crow::request& request, const string& id)
         view.context["next_page_url"] = base + "?page=" + to_string(page + 1);
     if (!saved)
         view.context["error"] = "Your reading position could not be saved.";
-    // Previous and next BOOK. From the History page (source=history): the book read
-    // before and the book read after this one. Playlist comes later in Check 3.
+    // Previous and next BOOK, when the reader is opened from the History page
+    // (source=history: the book read before and after) or from the Playlist page
+    // (source=playlist: the book before and after in the playlist).
     const char* source = request.url_params.get("source");
-    if (source != nullptr && string(source) == "history") {
-        const string back = "?source=history";
+    const string from = source != nullptr ? string(source) : string();
+    if (from == "history" || from == "playlist") {
+        const bool history = from == "history";
+        const string back = "?source=" + from;
         int other = 0;
         bool any = false;
-        if (jolmerl::historyNeighbour(user->id(), book.getID(), true, other) && jolmerl::findBook(other)) {
+        const bool hasPrevious = history ? jolmerl::historyNeighbour(user->id(), book.getID(), true, other)
+                                         : jolmerl::playlistNeighbour(user->id(), book.getID(), true, other);
+        if (hasPrevious && jolmerl::findBook(other)) {
             view.context["prev_book_url"] = "/reader/" + to_string(other) + back;
             any = true;
         }
-        if (jolmerl::historyNeighbour(user->id(), book.getID(), false, other) && jolmerl::findBook(other)) {
+        const bool hasNext = history ? jolmerl::historyNeighbour(user->id(), book.getID(), false, other)
+                                     : jolmerl::playlistNeighbour(user->id(), book.getID(), false, other);
+        if (hasNext && jolmerl::findBook(other)) {
             view.context["next_book_url"] = "/reader/" + to_string(other) + back;
             any = true;
         }

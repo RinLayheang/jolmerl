@@ -85,6 +85,7 @@ crow::response details(const crow::request& request, const string& id)
         const int saved = jolmerl::getSavedPage(user->id(), book->getID());
         if (saved > 0)
             view["saved_page"] = saved;
+        view["in_playlist"] = jolmerl::inPlaylist(user->id(), book->getID());
     }
 
     web::Page page = web::makePage(request, "/");

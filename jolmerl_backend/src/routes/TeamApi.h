@@ -71,4 +71,14 @@ void clearHistory(int userId);
 // Returns false at the end of the list, or if the book is not in the history.
 bool historyNeighbour(int userId, int bookId, bool older, int& otherBookId);
 
+// Check 3: the playlist. One Playlist list for each user, saved in data/playlist/<userId>.txt.
+std::vector<int> getPlaylist(int userId);                // in the order they were added
+bool inPlaylist(int userId, int bookId);
+bool addToPlaylist(int userId, int bookId);              // false if it is already there
+bool removeFromPlaylist(int userId, int bookId);         // false if it was not there
+bool savePlaylist(int userId);
+void removeFromAllPlaylists(int bookId);                 // used when a book is deleted
+// The book before (previous = true) or after this one in the playlist. False at the ends.
+bool playlistNeighbour(int userId, int bookId, bool previous, int& otherBookId);
+
 }

@@ -96,6 +96,13 @@ int main() {
     check(list.addBooktoplaylist("7") && list.addBooktoplaylist("8") && listIs(list, {"7", "8"}),
           "clear: the list works again");
 
+    // allBookIDs gives the order head to tail (used by the playlist page and saving).
+    Playlist all;
+    check(all.allBookIDs().empty(), "allBookIDs: empty list");
+    for (const string b : {"4", "5", "6"}) all.addBooktoplaylist(b);
+    all.removeBookfromplaylist("5");
+    check(all.allBookIDs() == vector<string>({"4", "6"}), "allBookIDs: head to tail after a delete");
+
     cout << (failed == 0 ? "ALL PLAYLIST TESTS PASSED" : "SOME PLAYLIST TESTS FAILED") << endl;
     return failed == 0 ? 0 : 1;
 }

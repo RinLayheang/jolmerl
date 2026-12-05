@@ -4,12 +4,14 @@
 //   accounts   -> AccountStore, saved as password hashes in data/users.txt (Meas)
 //   sessions   -> SessionStore, in memory                                (Meas)
 //   history    -> History (linked list), saved in data/history/<userId>.txt (An, Meas)
+//   playlist   -> Playlist (linked list), saved in data/playlist/<userId>.txt (An, Meas)
 // checkUpload() and splitPages() are here until the team decides where they belong.
 
 #include "TeamApi.h"
 
 #include "ds/History.h"
 #include "ds/Library.h"
+#include "ds/Playlist.h"
 #include "storage/AccountStore.h"
 #include "storage/FileManager.h"
 #include "utils/PasswordHash.h"
@@ -107,6 +109,7 @@ SessionStore& sessionStore()
 
 string booksFile() { return (dataFolder / "books.txt").string(); }
 string historyFolder() { return (dataFolder / "history").string(); }
+string playlistFolder() { return (dataFolder / "playlist").string(); }
 
 // Built from the ID and type only, so nothing in a request or in books.txt
 // can point outside data/books/.
@@ -191,6 +194,49 @@ bool writeHistory(int userId) // lock storeMutex before calling
         records.push_back({stoi(node->getbookid()), node->lastPage});
     string error;
     if (saveHistory(historyFolder(), userId, records, error))
+        return true;
+    cerr << error << endl;
+    return false;
+}
+
+
+// ----- playlist: one Playlist list for each user -----
+
+struct UserPlaylist {
+    Playlist list;
+    bool damaged = false; // a damaged file is never saved over
+};
+
+map<int, unique_ptr<UserPlaylist>> playlists; // loaded when first needed
+
+// Lock storeMutex before calling.
+UserPlaylist& playlistOf(int userId)
+{
+    auto& slot = playlists[userId];
+    if (!slot) {
+        slot = make_unique<UserPlaylist>();
+        vector<int> ids;
+        string error;
+        if (!loadPlaylist(playlistFolder(), userId, ids, error)) {
+            slot->damaged = true;
+            cerr << "Playlist not loaded: " << error << endl;
+        }
+        for (int id : ids)
+            slot->list.addBooktoplaylist(to_string(id));
+    }
+    return *slot;
+}
+
+bool writePlaylist(int userId) // lock storeMutex before calling
+{
+    UserPlaylist& playlist = playlistOf(userId);
+    if (playlist.damaged)
+        return false;
+    vector<int> ids;
+    for (const string& id : playlist.list.allBookIDs())
+        ids.push_back(stoi(id));
+    string error;
+    if (savePlaylist(playlistFolder(), userId, ids, error))
         return true;
     cerr << error << endl;
     return false;
@@ -484,6 +530,77 @@ bool historyNeighbour(int userId, int bookId, bool older, int& otherBookId)
         return true;
     }
     return false;
+}
+
+// ----- playlist -----
+
+vector<int> getPlaylist(int userId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    vector<int> ids;
+    for (const string& id : playlistOf(userId).list.allBookIDs())
+        ids.push_back(stoi(id));
+    return ids;
+}
+
+bool inPlaylist(int userId, int bookId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    return playlistOf(userId).list.containsBookinplaylist(to_string(bookId));
+}
+
+bool addToPlaylist(int userId, int bookId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    UserPlaylist& playlist = playlistOf(userId);
+    if (playlist.list.containsBookinplaylist(to_string(bookId)))
+        return false;
+    return playlist.list.addBooktoplaylist(to_string(bookId));
+}
+
+bool removeFromPlaylist(int userId, int bookId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    return playlistOf(userId).list.removeBookfromplaylist(to_string(bookId));
+}
+
+bool savePlaylist(int userId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    return writePlaylist(userId);
+}
+
+void removeFromAllPlaylists(int bookId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    set<int> users;
+    for (const auto& entry : playlists)
+        users.insert(entry.first);
+    error_code code;
+    for (const auto& file : fs::directory_iterator(playlistFolder(), code)) {
+        const string name = file.path().stem().string();
+        if (file.path().extension() == ".txt" && !name.empty() && name.size() <= 9 &&
+            name.find_first_not_of("0123456789") == string::npos)
+            users.insert(stoi(name));
+    }
+    for (int userId : users)
+        if (playlistOf(userId).list.removeBookfromplaylist(to_string(bookId)))
+            writePlaylist(userId);
+}
+
+bool playlistNeighbour(int userId, int bookId, bool previous, int& otherBookId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    Playlist& list = playlistOf(userId).list;
+    string other;
+    int page = 0;
+    if (!list.selectBookfromplaylist(to_string(bookId)))
+        return false;
+    const bool moved = previous ? list.previousBook_P(other, page) : list.nextBook_P(other, page);
+    if (!moved)
+        return false;
+    otherBookId = stoi(other);
+    return true;
 }
 
 }

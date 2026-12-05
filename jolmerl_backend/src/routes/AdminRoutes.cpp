@@ -261,7 +261,7 @@ crow::response removeBook(const crow::request& request, int bookId)
     }
     jolmerl::removeBookFile(book);
     jolmerl::removeFromAllHistories(bookId);
-    // Remove it from playlists too when Playlist is ready (Check 3).
+    jolmerl::removeFromAllPlaylists(bookId);
     return web::redirectWithMessage("/admin", "deleted");
 }
 
