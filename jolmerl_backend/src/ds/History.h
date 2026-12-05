@@ -7,25 +7,31 @@
 using namespace std;
 
 namespace jolmerl {
-class Node{
+class Book_his{
 private:
     string bookID;
+    int lastPage;
+    Book_his *prev, *next;
+
+    Book_his(string BID, int Lpage);
+
+    friend class History;
 
 public:
-
-    int lastPage;
-    Node *prev, *next;
-
-    Node(string BID, int Lpage);
-
     //function to get book id and latpage since both are private
-    string getbookid();
+    string getbookid_H();
+    int getlastpage_H();
 };
 
 class History{
+private:
+    int sizeofhistory;
+    Book_his *head, *tail, *current;
+
+    History(const History&) = delete;
+    History& operator=(const History&) = delete;
+
 public:
-    int size;
-    Node *head, *tail, *current;
 
     //constructor use to initialize variable 
     History();
@@ -34,11 +40,12 @@ public:
     ~History();
     //constructor
 
-    void clearNodes();
+    void clearallbooks();
 
-    bool addOrUpdate(string BID, int Lpage);
-    bool updatePage(string BID, int Lpage);
-    bool removeBook(string BID);
-    bool search(string BID);
+    bool addOrUpdatetohistory(string BID, int Lpage);
+    bool updatePageinhistory(string BID, int newpage);
+    bool removeBookfromhistory(string BID);
+    bool previousBook_H(string &BID, int &Lpage );
+    bool nextBook_H(string &BID, int &Lpage);
 };
 }
