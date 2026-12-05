@@ -82,7 +82,24 @@ crow::response read(const crow::request& request, const string& id)
         view.context["next_page_url"] = base + "?page=" + to_string(page + 1);
     if (!saved)
         view.context["error"] = "Your reading position could not be saved.";
-    // Previous and next BOOK (from history or playlist) come in Check 3.
+    // Previous and next BOOK. From the History page (source=history): the book read
+    // before and the book read after this one. Playlist comes later in Check 3.
+    const char* source = request.url_params.get("source");
+    if (source != nullptr && string(source) == "history") {
+        const string back = "?source=history";
+        int other = 0;
+        bool any = false;
+        if (jolmerl::historyNeighbour(user->id(), book.getID(), true, other) && jolmerl::findBook(other)) {
+            view.context["prev_book_url"] = "/reader/" + to_string(other) + back;
+            any = true;
+        }
+        if (jolmerl::historyNeighbour(user->id(), book.getID(), false, other) && jolmerl::findBook(other)) {
+            view.context["next_book_url"] = "/reader/" + to_string(other) + back;
+            any = true;
+        }
+        if (any)
+            view.context["has_book_navigation"] = true;
+    }
 
     if (pdf) {
         view.context["pdf_url"] = base + "/pdf";

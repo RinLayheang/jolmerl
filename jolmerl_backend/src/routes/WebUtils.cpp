@@ -146,6 +146,10 @@ void takeMessage(const crow::request& request, Page& page)
         page.context["message"] = "Book saved.";
     else if (code == "deleted")
         page.context["message"] = "Book deleted.";
+    else if (code == "removed")
+        page.context["message"] = "Removed from your history.";
+    else if (code == "cleared")
+        page.context["message"] = "Your history is cleared.";
     page.clearMessage = !code.empty();
 }
 

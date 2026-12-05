@@ -448,4 +448,42 @@ void removeFromAllHistories(int bookId)
             writeHistory(userId);
 }
 
+vector<HistoryEntry> getHistory(int userId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    vector<HistoryEntry> entries;
+    for (Node* node = historyOf(userId).list.head; node != nullptr; node = node->next)
+        entries.push_back({stoi(node->getbookid()), node->lastPage});
+    return entries;
+}
+
+bool removeFromHistory(int userId, int bookId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    return historyOf(userId).list.removeBook(to_string(bookId));
+}
+
+void clearHistory(int userId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    historyOf(userId).list.clear();
+}
+
+bool historyNeighbour(int userId, int bookId, bool older, int& otherBookId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    const string wanted = to_string(bookId);
+    // head is the newest book, so "older" follows next and "newer" follows prev.
+    for (Node* node = historyOf(userId).list.head; node != nullptr; node = node->next) {
+        if (node->getbookid() != wanted)
+            continue;
+        Node* other = older ? node->next : node->prev;
+        if (other == nullptr)
+            return false;
+        otherBookId = stoi(other->getbookid());
+        return true;
+    }
+    return false;
+}
+
 }

@@ -59,4 +59,16 @@ int getSavedPage(int userId, int bookId);            // 0 = not read yet
 void removeFromAllHistories(int bookId);             // used when a book is deleted
 bool saveHistory(int userId);
 
+// Check 3: the History page and the reader's Previous/Next book.
+struct HistoryEntry {
+    int bookId;
+    int lastPage;
+};
+std::vector<HistoryEntry> getHistory(int userId);        // newest first
+bool removeFromHistory(int userId, int bookId);          // false if it was not there
+void clearHistory(int userId);
+// The book read before (older = true) or after (older = false) this one.
+// Returns false at the end of the list, or if the book is not in the history.
+bool historyNeighbour(int userId, int bookId, bool older, int& otherBookId);
+
 }
