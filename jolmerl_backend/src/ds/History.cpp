@@ -124,4 +124,24 @@ int History::getSavedPage(string BID) const{
         }
         return false;
     }
+
+bool History::previousBook(string &BID, int &Lpage){
+    if(current==nullptr || current->prev==nullptr){
+        return false;
+    }
+    current=current->prev;
+    BID=current->getbookid();
+    Lpage=current->lastPage;
+    return true;
+}
+
+bool History::nextBook(string &BID, int &Lpage){
+    if(current==nullptr || current->next==nullptr){
+        return false;
+    }
+    current=current->next;
+    BID=current->getbookid();
+    Lpage=current->lastPage;
+    return true;
+}
 }

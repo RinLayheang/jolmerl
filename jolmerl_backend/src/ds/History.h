@@ -43,6 +43,10 @@ public:
     void clear();
     int getSavedPage(string BID) const;
 
+    // Move `current` to the older/newer record. False at the end of the list.
+    bool previousBook(string &BID, int &Lpage);
+    bool nextBook(string &BID, int &Lpage);
+
     // A copy would delete the same nodes twice.
     History(const History&) = delete;
     History& operator=(const History&) = delete;
