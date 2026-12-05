@@ -15,18 +15,21 @@ namespace
 {
 using jolmerl::Book;
 
+// Find the book from the ID in the URL. Returns nullptr if there is none.
 const Book* bookFromAddress(const string& id)
 {
     const int number = web::parseId(id);
     return number < 0 ? nullptr : jolmerl::findBook(number);
 }
 
+// Show the error page when the book does not exist.
 crow::response missingBook(const crow::request& request)
 {
     return web::errorPage(request, 404, "Book not found",
                           "This book is unavailable. Return to Discover to browse the catalog.");
 }
 
+// Show the error page when the book file is missing.
 crow::response missingFile(const crow::request& request)
 {
     return web::errorPage(request, 404, "File not found",
@@ -45,6 +48,7 @@ int choosePage(const crow::request& request, int saved, int total)
     return max(1, min(page, total));
 }
 
+// Reader page: show one page of a book and save the page in the history.
 crow::response read(const crow::request& request, const string& id)
 {
     const jolmerl::User* user = web::currentUser(request);
@@ -82,7 +86,31 @@ crow::response read(const crow::request& request, const string& id)
         view.context["next_page_url"] = base + "?page=" + to_string(page + 1);
     if (!saved)
         view.context["error"] = "Your reading position could not be saved.";
-    // Previous and next BOOK (from history or playlist) come in Check 3.
+    // Previous and next BOOK, when the reader is opened from the History page
+    // (source=history: the book read before and after) or from the Playlist page
+    // (source=playlist: the book before and after in the playlist).
+    const char* source = request.url_params.get("source");
+    const string from = source != nullptr ? string(source) : string();
+    if (from == "history" || from == "playlist") {
+        const bool history = from == "history";
+        const string back = "?source=" + from;
+        int other = 0;
+        bool any = false;
+        const bool hasPrevious = history ? jolmerl::historyNeighbour(user->id(), book.getID(), true, other)
+                                         : jolmerl::playlistNeighbour(user->id(), book.getID(), true, other);
+        if (hasPrevious && jolmerl::findBook(other)) {
+            view.context["prev_book_url"] = "/reader/" + to_string(other) + back;
+            any = true;
+        }
+        const bool hasNext = history ? jolmerl::historyNeighbour(user->id(), book.getID(), false, other)
+                                     : jolmerl::playlistNeighbour(user->id(), book.getID(), false, other);
+        if (hasNext && jolmerl::findBook(other)) {
+            view.context["next_book_url"] = "/reader/" + to_string(other) + back;
+            any = true;
+        }
+        if (any)
+            view.context["has_book_navigation"] = true;
+    }
 
     if (pdf) {
         view.context["pdf_url"] = base + "/pdf";
@@ -116,6 +144,7 @@ crow::response pdfFile(const crow::request& request, const string& id)
 }
 }
 
+// Connect the reader URLs to the functions above.
 void registerReaderRoutes(crow::SimpleApp& app)
 {
     CROW_ROUTE(app, "/reader/<string>")([](const crow::request& request, const string& id) {

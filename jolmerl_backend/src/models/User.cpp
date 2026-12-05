@@ -8,6 +8,7 @@ using namespace std;
 namespace jolmerl {
 namespace {
 
+// Throw invalid_argument with this message if valid is false.
 void require(bool valid, const char* message)
 {
     if (!valid)
@@ -22,6 +23,7 @@ bool hasText(const string& value)
 
 }
 
+// Make an account. Throws invalid_argument if a value is not valid.
 User::User(int id, string username, string passwordHash, string role)
     : id_(id),
       username_(std::move(username)),

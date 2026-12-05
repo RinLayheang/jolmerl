@@ -2,7 +2,7 @@
 
 The production screens are in `templates/` and use Crow Mustache. Point Crow's template root to that directory and serve `static/` at `/static/`. Partial names include the path and extension, for example `{{>partials/header.html}}`. Render template values with escaped Mustache tags.
 
-The Python mock server and Crow use these same templates. Crow currently implements the Check 1 pages (Discover, book details, register, login, logout, admin dashboard) and the Check 2 pages (TXT/PDF reader; admin add, edit and delete). Books, book files, accounts and reading positions are saved in `jolmerl_backend/data/` through the team's code (see "Team function names"). History, playlist, writing, import and stories require sign-in and show "Coming soon" (HTTP 501). The rows below are the shared contract for backend integration. Keep identity, permissions, and book files in the server layer. Only public frontend assets belong in `static/`.
+The Python mock server and Crow use these same templates. Crow currently implements the Check 1 pages (Discover, book details, register, login, logout, admin dashboard) and the Check 2 pages (TXT/PDF reader; admin add, edit and delete). Books, book files, accounts and reading positions are saved in `jolmerl_backend/data/` through the team's code (see "Team function names"). The History page (list, Remove, Clear) and the reader's Previous/Next book (with `source=history`) work in Crow. The Playlist page and the Add to playlist button work in Crow too (`source=playlist` gives Previous/Next book). Writing, import and stories require sign-in and show "Coming soon" (HTTP 501). The rows below are the shared contract for backend integration. Keep identity, permissions, and book files in the server layer. Only public frontend assets belong in `static/`.
 
 ## Shared view model
 
@@ -49,9 +49,9 @@ All POST forms send `csrf_token`. On successful writes, redirect with HTTP 303. 
 
 Save the requested page when rendering the reader. The PDF screen updates progress through JolMerl's Previous/Next controls. A native PDF viewer does not expose its internal scroll position to the app.
 
-## Profile, views and writing (Python demo only for now)
+## Profile, views and writing
 
-Crow does not implement these yet. It does not set `has_profile` or `views_label`, so the profile link and view count stay hidden there. Each POST form sends `csrf_token`.
+Crow now implements the **writing** routes below (`/write-book`, `/write-book/new`, `/write-book/:draft_id`, `/write-book/autosave`, `/write-book/:draft_id/delete`). Every signed-in user, admin or not, can write and publish a book. A draft is saved in `data/drafts/<userId>_<draftId>.txt`; publishing makes a normal TXT book posted by the writer (limit 100,000 bytes, a Khmer letter uses 3 bytes). `views_label` on the hub shows the book category. Crow does not implement the **profile** routes or the view count yet, so those stay in the Python demo. Each POST form sends `csrf_token`.
 
 | Route | Template or result | Data or form fields |
 | --- | --- | --- |

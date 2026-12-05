@@ -22,7 +22,7 @@ FetchContent_MakeAvailable(crow asio)
 # Core code: no Crow. The server and the console test both use it.
 add_library(jolmerl_core STATIC
   src/models/Book.cpp src/models/User.cpp src/models/Admin.cpp
-  src/ds/Library.cpp src/ds/History.cpp src/storage/FileManager.cpp
+  src/ds/Library.cpp src/ds/History.cpp src/ds/Playlist.cpp src/storage/FileManager.cpp
   src/storage/AccountStore.cpp
   src/utils/PasswordHash.cpp)
 target_include_directories(jolmerl_core PUBLIC src)
@@ -33,7 +33,7 @@ endif()
 
 # Console tests: build, then run  ctest --test-dir build --output-on-failure
 enable_testing()
-foreach(name storage library history history_ops)
+foreach(name storage library history history_ops playlist book)
   add_executable(test_${name} tests/test_${name}.cpp)
   target_link_libraries(test_${name} PRIVATE jolmerl_core)
   add_test(NAME ${name} COMMAND test_${name})
@@ -43,7 +43,7 @@ add_executable(jolmerl_backend src/main.cpp
   src/routes/WebUtils.cpp src/routes/Multipart.cpp src/routes/BookView.cpp
   src/routes/TeamApi.cpp
   src/routes/BookRoutes.cpp src/routes/AuthRoutes.cpp src/routes/ReaderRoutes.cpp
-  src/routes/HistoryRoutes.cpp src/routes/PlaylistRoutes.cpp src/routes/AdminRoutes.cpp)
+  src/routes/HistoryRoutes.cpp src/routes/PlaylistRoutes.cpp src/routes/AdminRoutes.cpp src/routes/WriteRoutes.cpp)
 target_link_libraries(jolmerl_backend PRIVATE jolmerl_core)
 target_include_directories(jolmerl_backend PRIVATE src)
 target_include_directories(jolmerl_backend SYSTEM PRIVATE

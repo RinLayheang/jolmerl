@@ -4,12 +4,14 @@
 //   accounts   -> AccountStore, saved as password hashes in data/users.txt (Meas)
 //   sessions   -> SessionStore, in memory                                (Meas)
 //   history    -> History (linked list), saved in data/history/<userId>.txt (An, Meas)
+//   playlist   -> Playlist (linked list), saved in data/playlist/<userId>.txt (An, Meas)
 // checkUpload() and splitPages() are here until the team decides where they belong.
 
 #include "TeamApi.h"
 
 #include "ds/History.h"
 #include "ds/Library.h"
+#include "ds/Playlist.h"
 #include "storage/AccountStore.h"
 #include "storage/FileManager.h"
 #include "utils/PasswordHash.h"
@@ -18,6 +20,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
+#include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -93,20 +96,31 @@ string sampleText(const Book& book)
         "knowing there would be more to see tomorrow.";
 }
 
+// The one account store used by the whole server.
 AccountStore& accountStore()
 {
     static AccountStore store;
     return store;
 }
 
+// The one session store (who is logged in) used by the whole server.
 SessionStore& sessionStore()
 {
     static SessionStore store;
     return store;
 }
 
+// Paths of the data files and folders.
 string booksFile() { return (dataFolder / "books.txt").string(); }
 string historyFolder() { return (dataFolder / "history").string(); }
+string playlistFolder() { return (dataFolder / "playlist").string(); }
+string draftsFolder() { return (dataFolder / "drafts").string(); }
+
+// The file of one draft. Built from two numbers only, so a request cannot point elsewhere.
+fs::path draftPath(int userId, int draftId)
+{
+    return fs::path(draftsFolder()) / (to_string(userId) + "_" + to_string(draftId) + ".txt");
+}
 
 // Built from the ID and type only, so nothing in a request or in books.txt
 // can point outside data/books/.
@@ -115,6 +129,7 @@ fs::path bookPath(int id, const string& type)
     return dataFolder / "books" / (to_string(id) + (type == "pdf" ? ".pdf" : ".txt"));
 }
 
+// Read a whole file into 'content'. Returns false if it cannot be opened.
 bool readWholeFile(const fs::path& path, string& content)
 {
     ifstream file(path, ios::binary);
@@ -196,15 +211,59 @@ bool writeHistory(int userId) // lock storeMutex before calling
     return false;
 }
 
+
+// ----- playlist: one Playlist list for each user -----
+
+struct UserPlaylist {
+    Playlist list;
+    bool damaged = false; // a damaged file is never saved over
+};
+
+map<int, unique_ptr<UserPlaylist>> playlists; // loaded when first needed
+
+// Lock storeMutex before calling.
+UserPlaylist& playlistOf(int userId)
+{
+    auto& slot = playlists[userId];
+    if (!slot) {
+        slot = make_unique<UserPlaylist>();
+        vector<int> ids;
+        string error;
+        if (!loadPlaylist(playlistFolder(), userId, ids, error)) {
+            slot->damaged = true;
+            cerr << "Playlist not loaded: " << error << endl;
+        }
+        for (int id : ids)
+            slot->list.addBooktoplaylist(to_string(id));
+    }
+    return *slot;
+}
+
+bool writePlaylist(int userId) // lock storeMutex before calling
+{
+    UserPlaylist& playlist = playlistOf(userId);
+    if (playlist.damaged)
+        return false;
+    vector<int> ids;
+    for (const string& id : playlist.list.allBookIDs())
+        ids.push_back(stoi(id));
+    string error;
+    if (savePlaylist(playlistFolder(), userId, ids, error))
+        return true;
+    cerr << error << endl;
+    return false;
+}
+
 } // end of the private helpers
 
+// Prepare the data folder, load books and accounts, and make the demo data on the first start.
 bool startData(string& error)
 {
     // JOLMERL_DATA_DIR can point tests at another folder.
     const char* chosen = getenv("JOLMERL_DATA_DIR");
     dataFolder = chosen && *chosen ? chosen : JOLMERL_DATA_DIR;
     error_code code;
-    for (const char* name : {"books", "history", "playlist"})
+    for (const char* name : {"books", "history", "playlist", "drafts"})
         fs::create_directories(dataFolder / name, code);
 
     {
@@ -230,12 +289,14 @@ bool startData(string& error)
 
 // ----- books -----
 
+// Give a copy of every book.
 vector<Book> getAllBooks()
 {
     const lock_guard<mutex> lock(storeMutex);
     return library.getAllBooks();
 }
 
+// Find one book by ID. Returns nullptr if there is none.
 const Book* findBook(int id)
 {
     // Give each server thread its own copy, so an edit or delete by another
@@ -250,18 +311,21 @@ const Book* findBook(int id)
     return copy.get();
 }
 
+// Give the next free book ID.
 int nextBookId()
 {
     const lock_guard<mutex> lock(storeMutex);
     return ++highestId; // reserved even if the upload later fails
 }
 
+// Add a new book and keep the highest ID up to date.
 bool addBook(const Book& book)
 {
     const lock_guard<mutex> lock(storeMutex);
     return library.addBook(book);
 }
 
+// Change a book that is already in the library.
 bool updateBook(const Book& book)
 {
     const lock_guard<mutex> lock(storeMutex);
@@ -271,12 +335,14 @@ bool updateBook(const Book& book)
                               book.getDescrip());
 }
 
+// Remove a book from the library.
 void deleteBook(int id)
 {
     const lock_guard<mutex> lock(storeMutex);
     library.deleteBook(id);
 }
 
+// Check an uploaded file. Returns "txt" or "pdf", or "" and an error message.
 string checkUpload(const string& fileName, const string& content, string& error)
 {
     const size_t maxUploadBytes = 5 * 1024 * 1024;
@@ -320,6 +386,7 @@ void addPages(const string& text, size_t pageSize, vector<string>& pages)
 }
 }
 
+// Cut a text into pages. A form feed starts a new page.
 vector<string> splitPages(const string& text, size_t pageSize)
 {
     vector<string> pages;
@@ -337,6 +404,7 @@ vector<string> splitPages(const string& text, size_t pageSize)
     return pages;
 }
 
+// Save the book list to books.txt.
 bool saveBooks()
 {
     const lock_guard<mutex> lock(storeMutex);
@@ -347,6 +415,7 @@ bool saveBooks()
     return false;
 }
 
+// Save the file of a book (TXT or PDF) and give back its path.
 bool saveBookFile(int bookId, const string& type, const string& content, string& savedPath)
 {
     const lock_guard<mutex> lock(storeMutex);
@@ -358,12 +427,14 @@ bool saveBookFile(int bookId, const string& type, const string& content, string&
     return true;
 }
 
+// Read the file of a book. Returns false if it is missing or empty.
 bool readBookFile(const Book& book, string& content)
 {
     const lock_guard<mutex> lock(storeMutex);
     return readWholeFile(bookPath(book.getID(), book.getFiletype()), content) && !content.empty();
 }
 
+// Delete the file of a book.
 bool removeBookFile(const Book& book)
 {
     const lock_guard<mutex> lock(storeMutex);
@@ -374,36 +445,43 @@ bool removeBookFile(const Book& book)
 
 // ----- accounts and sessions -----
 
+// Make a new account.
 bool registerUser(const string& username, const string& password, string& error)
 {
     return accountStore().registerUser(username, password, error);
 }
 
+// Check the username and password. Returns the user or nullptr.
 const User* verifyLogin(const string& username, const string& password)
 {
     return accountStore().verifyLogin(username, password);
 }
 
+// Find a user by ID.
 const User* findUserById(int id)
 {
     return accountStore().findUserById(id);
 }
 
+// Make a random token for a session or for CSRF.
 string randomToken()
 {
     return randomHex(16); // 32 characters
 }
 
+// Start a session for this user and give back its token.
 string createSession(int userId)
 {
     return sessionStore().create(userId);
 }
 
+// Give the user ID for a session token, or -1 if the token is not valid.
 int findUserId(const string& token)
 {
     return sessionStore().findUserId(token);
 }
 
+// End a session (log out).
 void destroySession(const string& token)
 {
     sessionStore().destroy(token);
@@ -411,24 +489,28 @@ void destroySession(const string& token)
 
 // ----- reading history -----
 
+// Put a book at the front of the user's history, with the page they are on.
 void addToHistory(int userId, int bookId, int page)
 {
     const lock_guard<mutex> lock(storeMutex);
     historyOf(userId).list.addOrUpdate(to_string(bookId), page);
 }
 
+// The page where the user stopped in this book, or 0.
 int getSavedPage(int userId, int bookId)
 {
     const lock_guard<mutex> lock(storeMutex);
     return historyOf(userId).list.getSavedPage(to_string(bookId));
 }
 
+// Save the user's history to its file.
 bool saveHistory(int userId)
 {
     const lock_guard<mutex> lock(storeMutex);
     return writeHistory(userId);
 }
 
+// Remove a deleted book from every user's history.
 void removeFromAllHistories(int bookId)
 {
     const lock_guard<mutex> lock(storeMutex);
@@ -446,6 +528,236 @@ void removeFromAllHistories(int bookId)
     for (int userId : users)
         if (historyOf(userId).list.removeBook(to_string(bookId)))
             writeHistory(userId);
+}
+
+// Give the user's history, newest first.
+vector<HistoryEntry> getHistory(int userId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    vector<HistoryEntry> entries;
+    for (Node* node = historyOf(userId).list.head; node != nullptr; node = node->next)
+        entries.push_back({stoi(node->getbookid()), node->lastPage});
+    return entries;
+}
+
+// Remove one book from the user's history.
+bool removeFromHistory(int userId, int bookId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    return historyOf(userId).list.removeBook(to_string(bookId));
+}
+
+// Remove every book from the user's history.
+void clearHistory(int userId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    historyOf(userId).list.clear();
+}
+
+// Find the book before or after this one in the history (older or newer).
+bool historyNeighbour(int userId, int bookId, bool older, int& otherBookId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    const string wanted = to_string(bookId);
+    // head is the newest book, so "older" follows next and "newer" follows prev.
+    for (Node* node = historyOf(userId).list.head; node != nullptr; node = node->next) {
+        if (node->getbookid() != wanted)
+            continue;
+        Node* other = older ? node->next : node->prev;
+        if (other == nullptr)
+            return false;
+        otherBookId = stoi(other->getbookid());
+        return true;
+    }
+    return false;
+}
+
+// ----- playlist -----
+
+// Give the user's playlist in order.
+vector<int> getPlaylist(int userId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    vector<int> ids;
+    for (const string& id : playlistOf(userId).list.allBookIDs())
+        ids.push_back(stoi(id));
+    return ids;
+}
+
+// True if the book is in the user's playlist.
+bool inPlaylist(int userId, int bookId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    return playlistOf(userId).list.containsBookinplaylist(to_string(bookId));
+}
+
+// Add a book at the end of the user's playlist. False if it is already there.
+bool addToPlaylist(int userId, int bookId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    UserPlaylist& playlist = playlistOf(userId);
+    if (playlist.list.containsBookinplaylist(to_string(bookId)))
+        return false;
+    return playlist.list.addBooktoplaylist(to_string(bookId));
+}
+
+// Remove one book from the user's playlist.
+bool removeFromPlaylist(int userId, int bookId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    return playlistOf(userId).list.removeBookfromplaylist(to_string(bookId));
+}
+
+// Save the user's playlist to its file.
+bool savePlaylist(int userId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    return writePlaylist(userId);
+}
+
+// Remove a deleted book from every user's playlist.
+void removeFromAllPlaylists(int bookId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    set<int> users;
+    for (const auto& entry : playlists)
+        users.insert(entry.first);
+    error_code code;
+    for (const auto& file : fs::directory_iterator(playlistFolder(), code)) {
+        const string name = file.path().stem().string();
+        if (file.path().extension() == ".txt" && !name.empty() && name.size() <= 9 &&
+            name.find_first_not_of("0123456789") == string::npos)
+            users.insert(stoi(name));
+    }
+    for (int userId : users)
+        if (playlistOf(userId).list.removeBookfromplaylist(to_string(bookId)))
+            writePlaylist(userId);
+}
+
+// Find the book before or after this one in the playlist.
+bool playlistNeighbour(int userId, int bookId, bool previous, int& otherBookId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    Playlist& list = playlistOf(userId).list;
+    string other;
+    int page = 0;
+    if (!list.selectBookfromplaylist(to_string(bookId)))
+        return false;
+    const bool moved = previous ? list.previousBook_P(other, page) : list.nextBook_P(other, page);
+    if (!moved)
+        return false;
+    otherBookId = stoi(other);
+    return true;
+}
+
+// ----- drafts (writing a book) -----
+
+namespace {
+// Read one draft file: line 1 title, line 2 category, line 3 time, then the text.
+bool readDraft(const fs::path& path, int draftId, Draft& draft)
+{
+    string all;
+    if (!readWholeFile(path, all))
+        return false;
+    const size_t first = all.find('\n');
+    const size_t second = first == string::npos ? string::npos : all.find('\n', first + 1);
+    const size_t third = second == string::npos ? string::npos : all.find('\n', second + 1);
+    if (third == string::npos)
+        return false;
+    draft.id = draftId;
+    draft.title = all.substr(0, first);
+    draft.category = all.substr(first + 1, second - first - 1);
+    const string time = all.substr(second + 1, third - second - 1);
+    draft.updated = time.empty() || time.find_first_not_of("0123456789") != string::npos
+                        ? 0 : stoll(time);
+    draft.content = all.substr(third + 1);
+    return true;
+}
+
+// A title or category must stay on one line in the file.
+string oneLine(string text)
+{
+    for (char& ch : text)
+        if (ch == '\n' || ch == '\r')
+            ch = ' ';
+    return text;
+}
+}
+
+// Save a draft. draftId <= 0 makes a new one. Returns the draft ID, or -1 if it fails.
+int saveDraft(int userId, int draftId, const string& title, const string& category,
+              const string& content)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    if (draftId > 0) {
+        Draft old;
+        if (!readDraft(draftPath(userId, draftId), draftId, old))
+            return -1; // not this user's draft
+    } else {
+        // A new draft gets the next number after the user's highest one.
+        int highest = 0;
+        error_code code;
+        const string prefix = to_string(userId) + "_";
+        for (const auto& file : fs::directory_iterator(draftsFolder(), code)) {
+            const string name = file.path().stem().string();
+            if (name.compare(0, prefix.size(), prefix) != 0)
+                continue;
+            const string number = name.substr(prefix.size());
+            if (!number.empty() && number.size() <= 9 &&
+                number.find_first_not_of("0123456789") == string::npos)
+                highest = max(highest, stoi(number));
+        }
+        draftId = highest + 1;
+    }
+    const string text = oneLine(title) + "\n" + oneLine(category) + "\n" +
+                        to_string(static_cast<long long>(time(nullptr))) + "\n" + content;
+    if (!writeFileSafely(draftPath(userId, draftId).string(), text))
+        return -1;
+    return draftId;
+}
+
+// Read one draft. False if this user has no draft with that ID.
+bool getDraft(int userId, int draftId, Draft& draft)
+{
+    if (draftId <= 0)
+        return false;
+    const lock_guard<mutex> lock(storeMutex);
+    return readDraft(draftPath(userId, draftId), draftId, draft);
+}
+
+// All the drafts of one user, newest first.
+vector<Draft> getDrafts(int userId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    vector<Draft> drafts;
+    error_code code;
+    const string prefix = to_string(userId) + "_";
+    for (const auto& file : fs::directory_iterator(draftsFolder(), code)) {
+        const string name = file.path().stem().string();
+        if (file.path().extension() != ".txt" || name.compare(0, prefix.size(), prefix) != 0)
+            continue;
+        const string number = name.substr(prefix.size());
+        if (number.empty() || number.size() > 9 ||
+            number.find_first_not_of("0123456789") != string::npos)
+            continue;
+        Draft draft;
+        if (readDraft(file.path(), stoi(number), draft))
+            drafts.push_back(draft);
+    }
+    sort(drafts.begin(), drafts.end(), [](const Draft& a, const Draft& b) {
+        return a.updated != b.updated ? a.updated > b.updated : a.id > b.id;
+    });
+    return drafts;
+}
+
+// Delete one draft. False if it was not there.
+bool deleteDraft(int userId, int draftId)
+{
+    if (draftId <= 0)
+        return false;
+    const lock_guard<mutex> lock(storeMutex);
+    error_code code;
+    return fs::remove(draftPath(userId, draftId), code) && !code;
 }
 
 }

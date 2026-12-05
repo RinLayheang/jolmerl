@@ -1,5 +1,6 @@
 // Admin dashboard, and adding, editing and deleting books.
-// Every route checks the admin role first. Every POST also checks the CSRF token.
+// Every /admin route checks the admin role first. /custom-book lets any signed-in
+// user add a book (not edit or delete). Every POST also checks the CSRF token.
 #include "AdminRoutes.h"
 #include "BookView.h"
 #include "Multipart.h"
@@ -17,7 +18,7 @@ using jolmerl::Book;
 
 const size_t maxRequestBytes = 5 * 1024 * 1024 + 64 * 1024; // 5 MB file + form fields
 
-// What the admin typed, so the form can be shown again after a mistake.
+// What was typed, so the form can be shown again after a mistake.
 struct BookFields {
     string title, author, category, year, description, pages;
 };
@@ -36,17 +37,20 @@ bool requireAdmin(const crow::request& request, crow::response& response)
     return false;
 }
 
+// Show the error page for a wrong CSRF token.
 crow::response badToken(const crow::request& request)
 {
     return web::errorPage(request, 400, "Bad request",
                           "The form has expired. Go back, reload the page and try again.");
 }
 
+// Show the error page when the book does not exist.
 crow::response missingBook(const crow::request& request)
 {
     return web::errorPage(request, 404, "Book not found", "This book is not in the catalog.");
 }
 
+// Admin page: the list of all books.
 crow::response dashboard(const crow::request& request)
 {
     const auto all = jolmerl::getAllBooks();
@@ -87,6 +91,23 @@ crow::response showForm(const crow::request& request, int bookId, const BookFiel
     return web::render("admin/book_form.html", page, status);
 }
 
+// The upload page for any signed-in user. It can only add a new book.
+crow::response showUploadForm(const crow::request& request, const BookFields& fields,
+                              int status, const string& error)
+{
+    web::Page page = web::makePage(request, "/write-book");
+    page.context["ask_pdf_pages"] = true;
+    page.context["title"] = fields.title;
+    page.context["author"] = fields.author;
+    page.context["category"] = fields.category;
+    page.context["description"] = fields.description;
+    page.context["pages"] = fields.pages;
+    if (!error.empty())
+        page.context["error"] = error;
+    return web::render("custom_book.html", page, status);
+}
+
+// Remove spaces from the start and the end.
 string trim(const string& value)
 {
     const size_t first = value.find_first_not_of(" \t\r\n");
@@ -105,6 +126,7 @@ string cleanLines(const string& value)
     return out;
 }
 
+// Check the book form. Returns an error message, or "" if all is fine.
 string checkFields(const BookFields& fields)
 {
     if (fields.title.empty() || fields.title.size() > 120 ||
@@ -119,8 +141,9 @@ string checkFields(const BookFields& fields)
 }
 
 // Save a new book (bookId -1) or the changes to a book.
+// userUpload is true for /custom-book. The caller must check the user first.
 // If any step fails, the earlier steps are undone, so no half-made book is left.
-crow::response saveBook(const crow::request& request, int bookId)
+crow::response saveBook(const crow::request& request, int bookId, bool userUpload = false)
 {
     if (request.body.size() > maxRequestBytes)
         return web::errorPage(request, 413, "File too large", "Upload a file of 5 MB or less.");
@@ -146,9 +169,15 @@ crow::response saveBook(const crow::request& request, int bookId)
     fields.description = cleanLines(trim(web::value(form, "description")));
     fields.pages = trim(web::value(form, "pages"));
 
+    // After a mistake, show the same form that was sent.
+    const auto again = [&](int status, const string& message) {
+        return userUpload ? showUploadForm(request, fields, status, message)
+                          : showForm(request, bookId, fields, status, message);
+    };
+
     string error = checkFields(fields);
     if (!error.empty())
-        return showForm(request, bookId, fields, 400, error);
+        return again(400, error);
 
     // The old book and file, kept so a failed save can be undone.
     // optional: empty for a new book. (Book refuses a "blank" value.)
@@ -166,21 +195,20 @@ crow::response saveBook(const crow::request& request, int bookId)
     const auto upload = form.find("file");
     const bool hasFile = upload != form.end() && !upload->second.fileName.empty();
     if (adding && !hasFile)
-        return showForm(request, bookId, fields, 400, "Choose a TXT or PDF file.");
+        return again(400, "Choose a TXT or PDF file.");
 
     if (hasFile) {
         fileType = jolmerl::checkUpload(upload->second.fileName, upload->second.data, error);
         if (fileType.empty())
-            return showForm(request, bookId, fields, 400, error);
+            return again(400, error);
     }
 
-    // Count pages. C++ cannot count PDF pages yet, so the admin types the number.
+    // Count pages. C++ cannot count PDF pages yet, so the number is typed.
     const bool typedPages = !fields.pages.empty();
     const int pdfPages = web::parseId(fields.pages);
     if (fileType == "pdf" && (hasFile || typedPages)) {
         if (pdfPages < 1 || pdfPages > 5000)
-            return showForm(request, bookId, fields, 400,
-                            "Enter the number of pages of the PDF (1 to 5000).");
+            return again(400, "Enter the number of pages of the PDF (1 to 5000).");
         totalPages = pdfPages;
     }
     if (fileType == "txt" && hasFile)
@@ -192,11 +220,11 @@ crow::response saveBook(const crow::request& request, int bookId)
         const string data = fileType == "txt" ? cleanLines(upload->second.data)
                                               : upload->second.data;
         if (!jolmerl::saveBookFile(id, fileType, data, filePath))
-            return showForm(request, bookId, fields, 500, "The file could not be saved.");
+            return again(500, "The file could not be saved.");
     }
 
-    const jolmerl::User* admin = web::currentUser(request);
-    const int postedBy = adding ? (admin ? admin->id() : 0) : previous->getPostedby();
+    const jolmerl::User* poster = web::currentUser(request);
+    const int postedBy = adding ? (poster ? poster->id() : 0) : previous->getPostedby();
     const Book book(id, fields.title, fields.author, fields.category, filePath, fileType,
                     totalPages, postedBy,
                     fields.year.empty() ? 0 : web::parseId(fields.year), fields.description);
@@ -215,11 +243,13 @@ crow::response saveBook(const crow::request& request, int bookId)
             if (hasFile)
                 jolmerl::saveBookFile(id, previous->getFiletype(), previousContent, oldPath);
         }
-        return showForm(request, bookId, fields, 500, "The book could not be saved. Try again.");
+        return again(500, "The book could not be saved. Try again.");
     }
-    return web::redirectWithMessage("/admin", "saved");
+    const string next = userUpload ? "/book/" + to_string(id) : string("/admin");
+    return web::redirectWithMessage(next, "saved");
 }
 
+// Delete a book, its file, and its history and playlist records.
 crow::response removeBook(const crow::request& request, int bookId)
 {
     if (!web::validCsrf(request, web::formData(request)))
@@ -236,10 +266,11 @@ crow::response removeBook(const crow::request& request, int bookId)
     }
     jolmerl::removeBookFile(book);
     jolmerl::removeFromAllHistories(bookId);
-    // Remove it from playlists too when Playlist is ready (Check 3).
+    jolmerl::removeFromAllPlaylists(bookId);
     return web::redirectWithMessage("/admin", "deleted");
 }
 
+// Admin page: add a new book.
 crow::response newBook(const crow::request& request)
 {
     crow::response denied;
@@ -250,6 +281,17 @@ crow::response newBook(const crow::request& request)
     return showForm(request, -1, BookFields{}, 200, "");
 }
 
+// Page where a signed-in user uploads a book.
+crow::response uploadBook(const crow::request& request)
+{
+    if (!web::currentUser(request))
+        return web::signInFirst("/custom-book");
+    if (request.method == crow::HTTPMethod::Post)
+        return saveBook(request, -1, true);
+    return showUploadForm(request, BookFields{}, 200, "");
+}
+
+// Admin page: change a book.
 crow::response editBook(const crow::request& request, const string& id)
 {
     crow::response denied;
@@ -276,6 +318,7 @@ crow::response editBook(const crow::request& request, const string& id)
 }
 }
 
+// Connect the admin URLs to the functions above.
 void registerAdminRoutes(crow::SimpleApp& app)
 {
     CROW_ROUTE(app, "/admin")([](const crow::request& request) {
@@ -289,6 +332,10 @@ void registerAdminRoutes(crow::SimpleApp& app)
     CROW_ROUTE(app, "/admin/stories")([](const crow::request& request) {
         return web::notReady(request, web::Access::Admin, "/admin", "/admin");
     });
+
+    // Any signed-in user can add a book.
+    CROW_ROUTE(app, "/custom-book").methods(crow::HTTPMethod::Get, crow::HTTPMethod::Post)
+    ([](const crow::request& request) { return uploadBook(request); });
 
     CROW_ROUTE(app, "/admin/books/new").methods(crow::HTTPMethod::Get, crow::HTTPMethod::Post)
     ([](const crow::request& request) { return newBook(request); });

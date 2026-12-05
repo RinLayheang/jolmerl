@@ -59,4 +59,40 @@ int getSavedPage(int userId, int bookId);            // 0 = not read yet
 void removeFromAllHistories(int bookId);             // used when a book is deleted
 bool saveHistory(int userId);
 
+// Check 3: the History page and the reader's Previous/Next book.
+struct HistoryEntry {
+    int bookId;
+    int lastPage;
+};
+std::vector<HistoryEntry> getHistory(int userId);        // newest first
+bool removeFromHistory(int userId, int bookId);          // false if it was not there
+void clearHistory(int userId);
+// The book read before (older = true) or after (older = false) this one.
+// Returns false at the end of the list, or if the book is not in the history.
+bool historyNeighbour(int userId, int bookId, bool older, int& otherBookId);
+
+// Check 3: the playlist. One Playlist list for each user, saved in data/playlist/<userId>.txt.
+std::vector<int> getPlaylist(int userId);                // in the order they were added
+bool inPlaylist(int userId, int bookId);
+bool addToPlaylist(int userId, int bookId);              // false if it is already there
+bool removeFromPlaylist(int userId, int bookId);         // false if it was not there
+bool savePlaylist(int userId);
+void removeFromAllPlaylists(int bookId);                 // used when a book is deleted
+// The book before (previous = true) or after this one in the playlist. False at the ends.
+bool playlistNeighbour(int userId, int bookId, bool previous, int& otherBookId);
+
+// Writing a book: drafts. One file for each draft, data/drafts/<userId>_<draftId>.txt.
+// Only the owner of a draft can read, change or delete it (the user ID is part of the name).
+struct Draft {
+    int id = 0;
+    std::string title, category, content;
+    long long updated = 0;   // seconds since 1970, set when the draft is saved
+};
+// Save a draft. draftId <= 0 makes a new one. Returns the draft ID, or -1 if it fails.
+int saveDraft(int userId, int draftId, const std::string& title, const std::string& category,
+              const std::string& content);
+bool getDraft(int userId, int draftId, Draft& draft);     // false if it is not this user's draft
+std::vector<Draft> getDrafts(int userId);                 // newest first
+bool deleteDraft(int userId, int draftId);                // false if it was not there
+
 }

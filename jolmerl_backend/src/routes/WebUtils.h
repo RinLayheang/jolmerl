@@ -24,7 +24,8 @@ void clearCookie(crow::response& response, const std::string& name);
 const jolmerl::User* currentUser(const crow::request& request);
 
 // Read a POST form (application/x-www-form-urlencoded).
-crow::query_string formData(const crow::request& request);
+// Bodies larger than maxBytes are ignored (the form then looks empty).
+crow::query_string formData(const crow::request& request, std::size_t maxBytes = 10000);
 std::string field(const crow::query_string& form, const char* name); // "" if missing
 
 // The data every page needs: navigation, user and csrf_token.

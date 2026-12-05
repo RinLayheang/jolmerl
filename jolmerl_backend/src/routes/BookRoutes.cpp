@@ -18,6 +18,7 @@ using jolmerl::Book;
 
 const size_t shelfSize = 7; // books on the "Recently Added" shelf
 
+// Make the text lower case, for searching.
 string lower(string value)
 {
     transform(value.begin(), value.end(), value.begin(),
@@ -25,12 +26,14 @@ string lower(string value)
     return value;
 }
 
+// Read one value from the URL (for example ?q=story).
 string parameter(const crow::request& request, const char* name)
 {
     const char* value = request.url_params.get(name);
     return value ? value : "";
 }
 
+// Discover page: the list of books with search and filter.
 crow::response discover(const crow::request& request)
 {
     const string query = parameter(request, "q");
@@ -71,6 +74,7 @@ crow::response discover(const crow::request& request)
     return web::render("home.html", page);
 }
 
+// Book details page.
 crow::response details(const crow::request& request, const string& id)
 {
     const int number = web::parseId(id);
@@ -85,14 +89,17 @@ crow::response details(const crow::request& request, const string& id)
         const int saved = jolmerl::getSavedPage(user->id(), book->getID());
         if (saved > 0)
             view["saved_page"] = saved;
+        view["in_playlist"] = jolmerl::inPlaylist(user->id(), book->getID());
     }
 
     web::Page page = web::makePage(request, "/");
     page.context["book"] = std::move(view);
+    web::takeMessage(request, page); // "Book saved." after an upload
     return web::render("book.html", page);
 }
 }
 
+// Connect the book URLs to the functions above.
 void registerBookRoutes(crow::SimpleApp& app)
 {
     CROW_ROUTE(app, "/")([](const crow::request& request) {
@@ -101,16 +108,5 @@ void registerBookRoutes(crow::SimpleApp& app)
 
     CROW_ROUTE(app, "/book/<string>")([](const crow::request& request, const string& id) {
         return details(request, id);
-    });
-
-    // Extras (Final checkpoint).
-    CROW_ROUTE(app, "/write-book").methods(crow::HTTPMethod::Get, crow::HTTPMethod::Post)
-    ([](const crow::request& request) {
-        return web::notReady(request, web::Access::SignedIn, "/write-book", "/write-book");
-    });
-
-    CROW_ROUTE(app, "/custom-book").methods(crow::HTTPMethod::Get, crow::HTTPMethod::Post)
-    ([](const crow::request& request) {
-        return web::notReady(request, web::Access::SignedIn, "/write-book", "/custom-book");
     });
 }

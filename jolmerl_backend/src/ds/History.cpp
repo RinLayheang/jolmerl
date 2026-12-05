@@ -1,18 +1,22 @@
 #include "History.h"
-// Custom doubly linked list implementation placeholder.
+// The reading history of one user (a doubly linked list). head is the newest book.
 using namespace std;
 namespace jolmerl {
+// Make a record with no neighbours yet.
 Node::Node(string BID, int Lpage)
     :bookID(BID), lastPage(Lpage), prev(nullptr), next(nullptr) {}
 
+// Start with an empty list.
 History::History()
     :size(0), head(nullptr), tail(nullptr), current(nullptr) {}
 
+// Free all the nodes when the History is destroyed.
 History::~History()
 {
     clearNodes();
 }
 
+// Delete every node one by one, then reset head, tail and current.
 void History::clearNodes() //clear all node when we call destructor
 {
     Node* node =head;
@@ -28,6 +32,8 @@ void History::clearNodes() //clear all node when we call destructor
     current = nullptr;
 }
 
+// If the book is already in the list: change its page and keep its place.
+// If not: make a new node and put it at the head (the newest).
 bool History::addOrUpdate(string BID, int Lpage){
 
     //to check whether that book exist in this history or not
@@ -58,6 +64,7 @@ string Node::getbookid(){ //due to book id is in private class, so we need a fun
     return bookID;
 }
 
+// Change the page of a book that is in the list. Pages start at 1.
 bool History::updatePage(string BID, int Lpage){
     if (Lpage < 1) return false;          // pages start at 1
     for (Node* n = head; n != nullptr; n = n->next) {
@@ -69,6 +76,8 @@ bool History::updatePage(string BID, int Lpage){
     return false;                         // this book is not in the history
 }
 
+// Find the book and delete its node. Join the neighbours first, and fix
+// head, tail and current if they pointed to it.
 bool History::removeBook(string BID){
         Node* cur=head;
         while(cur!=nullptr && cur->getbookid()!=BID){
@@ -118,10 +127,35 @@ int History::getSavedPage(string BID) const{
     return 0;
 }
 
+    // True if the book is in the list.
     bool History::search(string BID){
         for (Node* n = head; n != nullptr; n = n->next) {
             if (n->getbookid() == BID) return true;
         }
         return false;
     }
+
+// Move current one step toward the head (the newer book).
+// Returns false at the head, and then nothing changes.
+bool History::previousBook(string &BID, int &Lpage){
+    if(current==nullptr || current->prev==nullptr){
+        return false;
+    }
+    current=current->prev;
+    BID=current->getbookid();
+    Lpage=current->lastPage;
+    return true;
+}
+
+// Move current one step toward the tail (the older book).
+// Returns false at the tail, and then nothing changes.
+bool History::nextBook(string &BID, int &Lpage){
+    if(current==nullptr || current->next==nullptr){
+        return false;
+    }
+    current=current->next;
+    BID=current->getbookid();
+    Lpage=current->lastPage;
+    return true;
+}
 }

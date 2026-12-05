@@ -2,6 +2,13 @@
 
 Based on the project proposal and the current `Book` and `User` classes. JolMerl saves data in text files, not in a database.
 
+![JolMerl data ER diagram](assets/jolmerl-er-diagram.png)
+
+For slides, use the [PNG](assets/jolmerl-er-diagram.png) or the [SVG](assets/jolmerl-er-diagram.svg) (stays sharp at any size).
+
+<details>
+<summary>Text version (Mermaid)</summary>
+
 ```mermaid
 erDiagram
     USER ||--o{ HISTORY_ENTRY : "has"
@@ -38,6 +45,8 @@ erDiagram
         int bookId PK, FK
     }
 ```
+
+</details>
 
 ## Relationships
 

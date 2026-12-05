@@ -48,5 +48,23 @@ int main() {
     a.clear();
     check(listIs(a, "") && listIs(b, "8"), "clear does not touch another user's history");
     check(a.addOrUpdate("1", 1) && listIs(a, "1"), "add after clear");
+
+    // previousBook and nextBook move the current record along the list.
+    // The list is 3, 2, 1 (newest first) and current is 3.
+    History c;
+    string id;
+    int page = 0;
+    check(!c.nextBook(id, page) && !c.previousBook(id, page), "empty: next and previous fail");
+    c.addOrUpdate("1", 10);
+    c.addOrUpdate("2", 20);
+    c.addOrUpdate("3", 30);
+    check(!c.previousBook(id, page), "newest record: previousBook fails");
+    check(c.nextBook(id, page) && id == "2" && page == 20, "nextBook gives 2 and its page");
+    check(c.nextBook(id, page) && id == "1" && page == 10, "nextBook gives 1 and its page");
+    check(!c.nextBook(id, page) && id == "1", "oldest record: nextBook fails and changes nothing");
+    check(c.previousBook(id, page) && id == "2" && page == 20, "previousBook gives 2 and its page");
+    check(c.previousBook(id, page) && id == "3" && page == 30, "previousBook gives 3 and its page");
+    c.addOrUpdate("1", 11); // reading a book again makes it current, but it keeps its place
+    check(c.nextBook(id, page) == false && c.previousBook(id, page) && id == "2", "re-read book is current and keeps its place");
     return failed;
 }
