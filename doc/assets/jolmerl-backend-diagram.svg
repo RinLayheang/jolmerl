@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1130" viewBox="0 0 1600 1130" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="a16a34a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#16a34a"/></marker><marker id="a2563eb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker><marker id="a334155" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker><marker id="a64748b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker><marker id="a9333ea" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9333ea"/></marker><marker id="aea580c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ea580c"/></marker></defs>
+<rect width="1600" height="1130" fill="#ffffff"/>
+<text x="30" y="36" font-size="24" font-weight="700" fill="#0f172a" text-anchor="start">JolMerl backend: who owns what, and where it connects</text>
+<rect x="30" y="54" width="24" height="18" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+<text x="62" y="69" font-size="15" font-weight="600" fill="#0f172a" text-anchor="start">Rin (Layheang)</text>
+<rect x="216" y="54" width="24" height="18" rx="4" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+<text x="248" y="69" font-size="15" font-weight="600" fill="#0f172a" text-anchor="start">Liem</text>
+<rect x="312" y="54" width="24" height="18" rx="4" fill="#ffedd5" stroke="#ea580c" stroke-width="2.5"/>
+<text x="344" y="69" font-size="15" font-weight="600" fill="#0f172a" text-anchor="start">An</text>
+<rect x="390" y="54" width="24" height="18" rx="4" fill="#f3e8ff" stroke="#9333ea" stroke-width="2.5"/>
+<text x="422" y="69" font-size="15" font-weight="600" fill="#0f172a" text-anchor="start">Meas</text>
+<text x="506" y="69" font-size="14" font-weight="400" fill="#475569" text-anchor="start">Line colour = owner of the code being called.  Solid = in the code now.  Dashed = planned.</text>
+<rect x="710" y="94" width="300" height="52" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="2.5"/>
+<text x="860.0" y="122" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">Web browser</text>
+<rect x="150" y="188" width="1420" height="222" rx="16" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="170" y="212" font-size="14" font-weight="700" fill="#475569" text-anchor="start">CROW SERVER  127.0.0.1:8080</text>
+<rect x="720" y="204" width="280" height="62" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+<text x="860.0" y="232" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">main.cpp</text>
+<text x="860.0" y="253" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">starts the server, registers routes</text>
+<rect x="1240" y="204" width="310" height="62" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1395.0" y="232" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">Templates + static</text>
+<text x="1395.0" y="253" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">Mustache pages, CSS, JS, images</text>
+<path d="M860 146 V202" fill="none" stroke="#334155" stroke-width="2.5" marker-end="url(#a334155)"/>
+<text x="872" y="178" font-size="13" font-weight="600" fill="#334155" text-anchor="start">HTTP</text>
+<path d="M1000 235 H1238" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#a2563eb)"/>
+<path d="M860 266 V284 M290 284 H1440" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+<path d="M290 284 V298" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a2563eb)"/>
+<rect x="180" y="300" width="220" height="92" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+<text x="290.0" y="328" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">AuthRoutes</text>
+<text x="290.0" y="349" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">/login  /register  /logout</text>
+<rect x="258.75" y="364" width="62.5" height="20" rx="10" fill="#64748b"/>
+<text x="290.0" y="378" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">EMPTY</text>
+<path d="M520 284 V298" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a2563eb)"/>
+<rect x="410" y="300" width="220" height="92" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+<text x="520.0" y="328" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">AdminRoutes</text>
+<text x="520.0" y="349" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">/admin ...</text>
+<rect x="488.75" y="364" width="62.5" height="20" rx="10" fill="#64748b"/>
+<text x="520.0" y="378" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">EMPTY</text>
+<path d="M750 284 V298" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#a2563eb)"/>
+<rect x="640" y="300" width="220" height="92" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+<text x="750.0" y="328" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">BookRoutes</text>
+<text x="750.0" y="349" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">/  and  /book/:id</text>
+<rect x="710.25" y="364" width="79.5" height="20" rx="10" fill="#b45309"/>
+<text x="750.0" y="378" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">PARTIAL</text>
+<path d="M980 284 V298" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a2563eb)"/>
+<rect x="870" y="300" width="220" height="92" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+<text x="980.0" y="328" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">ReaderRoutes</text>
+<text x="980.0" y="349" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">/reader/:id</text>
+<rect x="948.75" y="364" width="62.5" height="20" rx="10" fill="#64748b"/>
+<text x="980.0" y="378" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">EMPTY</text>
+<path d="M1210 284 V298" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a2563eb)"/>
+<rect x="1100" y="300" width="220" height="92" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1210.0" y="328" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">HistoryRoutes</text>
+<text x="1210.0" y="349" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">/history</text>
+<rect x="1178.75" y="364" width="62.5" height="20" rx="10" fill="#64748b"/>
+<text x="1210.0" y="378" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">EMPTY</text>
+<path d="M1440 284 V298" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a2563eb)"/>
+<rect x="1330" y="300" width="220" height="92" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+<text x="1440.0" y="328" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">PlaylistRoutes</text>
+<text x="1440.0" y="349" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">/playlist</text>
+<rect x="1408.75" y="364" width="62.5" height="20" rx="10" fill="#64748b"/>
+<text x="1440.0" y="378" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">EMPTY</text>
+<rect x="150" y="628" width="1420" height="160" rx="16" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="170" y="781" font-size="14" font-weight="700" fill="#475569" text-anchor="start">CORE C++  (no Crow)</text>
+<rect x="180" y="664" width="220" height="104" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2.5"/>
+<text x="290.0" y="692" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">Session</text>
+<text x="290.0" y="713" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">who is signed in</text>
+<rect x="258.75" y="740" width="62.5" height="20" rx="10" fill="#64748b"/>
+<text x="290.0" y="754" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">EMPTY</text>
+<rect x="430" y="664" width="250" height="104" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2.5"/>
+<text x="555.0" y="692" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">User and Admin</text>
+<text x="555.0" y="713" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">register, login, role</text>
+<rect x="519.5" y="740" width="71.0" height="20" rx="10" fill="#dc2626"/>
+<text x="555.0" y="754" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">BROKEN</text>
+<rect x="710" y="664" width="260" height="104" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+<text x="840.0" y="692" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">Library (list of Book)</text>
+<text x="840.0" y="713" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">add, find, update, delete</text>
+<rect x="804.5" y="740" width="71.0" height="20" rx="10" fill="#dc2626"/>
+<text x="840.0" y="754" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">BROKEN</text>
+<rect x="1000" y="664" width="90" height="104" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2.5"/>
+<text x="1045.0" y="692" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">Book</text>
+<text x="1045.0" y="713" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">data</text>
+<rect x="1005.25" y="740" width="79.5" height="20" rx="10" fill="#15803d"/>
+<text x="1045.0" y="754" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">WRITTEN</text>
+<rect x="1110" y="664" width="210" height="104" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2.5"/>
+<text x="1215.0" y="692" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">History</text>
+<text x="1215.0" y="713" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">resume, back, forward</text>
+<rect x="1175.25" y="740" width="79.5" height="20" rx="10" fill="#b45309"/>
+<text x="1215.0" y="754" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">PARTIAL</text>
+<rect x="1340" y="664" width="210" height="104" rx="12" fill="#ffedd5" stroke="#ea580c" stroke-width="2.5"/>
+<text x="1445.0" y="692" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">Playlist</text>
+<text x="1445.0" y="713" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">add, remove, next</text>
+<rect x="1413.75" y="740" width="62.5" height="20" rx="10" fill="#64748b"/>
+<text x="1445.0" y="754" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">EMPTY</text>
+<path d="M970 716 H998" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#a16a34a)"/>
+<path d="M250 392 V470 L250 484 V662" fill="none" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a9333ea)"/>
+<path d="M330 392 V440 Q330 448 338 448 H472 Q480 448 480 456 V662" fill="none" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a9333ea)"/>
+<path d="M470 392 V484 Q470 492 478 492 H552 Q560 492 560 500 V662" fill="none" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a9333ea)"/>
+<path d="M570 392 V506 Q570 514 578 514 H752 Q760 514 760 522 V662" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a16a34a)"/>
+<path d="M730 392 V528 Q730 536 738 536 H802 Q810 536 810 544 V662" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a16a34a)"/>
+<path d="M910 392 V550 Q910 558 902 558 H338 Q330 558 330 566 V662" fill="none" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a9333ea)"/>
+<path d="M960 392 V462 Q960 470 952 470 H888 Q880 470 880 478 V662" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a16a34a)"/>
+<path d="M1010 392 V572 Q1010 580 1018 580 H1152 Q1160 580 1160 588 V662" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#aea580c)"/>
+<path d="M1060 392 V594 Q1060 602 1068 602 H1382 Q1390 602 1390 610 V662" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#aea580c)"/>
+<path d="M1210 392 V440 Q1210 448 1218 448 H1232 Q1240 448 1240 456 V662" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#aea580c)"/>
+<path d="M1460 392 V440 Q1460 448 1468 448 H1472 Q1480 448 1480 456 V662" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#aea580c)"/>
+<path d="M850 392 V420 H1025 V662" fill="none" stroke="#16a34a" stroke-width="2.5" marker-end="url(#a16a34a)"/>
+<rect x="150" y="850" width="1420" height="150" rx="16" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="170" y="874" font-size="14" font-weight="700" fill="#475569" text-anchor="start">STORAGE</text>
+<rect x="430" y="884" width="760" height="84" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2.5"/>
+<text x="810.0" y="912" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">FileManager</text>
+<text x="810.0" y="933" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">loads the lists at start  |  saves after every change</text>
+<rect x="778.75" y="940" width="62.5" height="20" rx="10" fill="#64748b"/>
+<text x="810.0" y="954" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">EMPTY</text>
+<rect x="1260" y="884" width="220" height="84" rx="12" fill="#f3e8ff" stroke="#9333ea" stroke-width="2.5"/>
+<text x="1370.0" y="912" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">StringUtils</text>
+<text x="1370.0" y="933" font-size="13" font-weight="400" fill="#334155" text-anchor="middle">split and escape text</text>
+<rect x="1338.75" y="940" width="62.5" height="20" rx="10" fill="#64748b"/>
+<text x="1370.0" y="954" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">EMPTY</text>
+<path d="M1190 926 H1258" fill="none" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a9333ea)"/>
+<path d="M555 770 V882" fill="none" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="7 5" marker-start="url(#a9333ea)" marker-end="url(#a9333ea)"/>
+<path d="M840 770 V882" fill="none" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="7 5" marker-start="url(#a9333ea)" marker-end="url(#a9333ea)"/>
+<path d="M1215 770 V816 H1130 V882" fill="none" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="7 5" marker-start="url(#a9333ea)" marker-end="url(#a9333ea)"/>
+<path d="M1445 770 V836 H1170 V882" fill="none" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="7 5" marker-start="url(#a9333ea)" marker-end="url(#a9333ea)"/>
+<path d="M148 346 H90 V926 H428" fill="none" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#a9333ea)"/>
+<g transform="rotate(-90 72 640)">
+<text x="72" y="640" font-size="14" font-weight="600" fill="#9333ea" text-anchor="middle">routes ask FileManager to save and read files</text>
+</g>
+<path d="M810 968 V1030" fill="none" stroke="#9333ea" stroke-width="2.5" stroke-dasharray="7 5" marker-start="url(#a9333ea)" marker-end="url(#a9333ea)"/>
+<path d="M480 1046 C480 1022 1140 1022 1140 1046 V1094 C1140 1118 480 1118 480 1094 Z" fill="#f1f5f9" stroke="#64748b" stroke-width="2.5"/>
+<path d="M480 1046 C480 1070 1140 1070 1140 1046" fill="none" stroke="#64748b" stroke-width="2.5"/>
+<text x="810" y="1090" font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">data/  :  users.txt, books.txt, history/, playlist/, books/</text>
+</svg>
