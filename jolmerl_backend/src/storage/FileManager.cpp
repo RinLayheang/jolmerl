@@ -56,6 +56,7 @@ bool readRecords(const string& path, size_t fieldCount, vector<vector<string>>& 
     return true;
 }
 
+// Join each record into one line and save the whole file safely.
 bool writeRecords(const string& path, const vector<vector<string>>& records, string& error)
 {
     string content;
@@ -75,6 +76,7 @@ int toNumber(const string& text)
     return stoi(text);
 }
 
+// Like toNumber, but the number must be 1 or more.
 int positive(const string& text)
 {
     const int number = toNumber(text);
@@ -83,6 +85,7 @@ int positive(const string& text)
     return number;
 }
 
+// The file for one user: <folder>/<userId>.txt.
 string userFile(const string& folder, int userId)
 {
     return (fs::path(folder) / (to_string(userId) + ".txt")).string();
@@ -90,6 +93,8 @@ string userFile(const string& folder, int userId)
 
 }
 
+// Save a file safely. Write a temporary file first, then swap it in.
+// The old file is kept as a backup until the swap works.
 bool writeFileSafely(const string& path, const string& content)
 {
     const string temporary = path + ".tmp";
@@ -123,6 +128,8 @@ bool writeFileSafely(const string& path, const string& content)
     return true;
 }
 
+// Read users.txt into a list of users (an admin becomes an Admin object).
+// If one line is damaged, nothing is loaded.
 bool loadUsers(const string& path, UserList& users, string& error)
 {
     // If the computer stopped during a save, only the backup may be left.
@@ -156,6 +163,7 @@ bool loadUsers(const string& path, UserList& users, string& error)
     return true;
 }
 
+// Write all users to users.txt, one line for each.
 bool saveUsers(const string& path, const UserList& users, string& error)
 {
     vector<vector<string>> records;
@@ -165,6 +173,7 @@ bool saveUsers(const string& path, const UserList& users, string& error)
     return writeRecords(path, records, error);
 }
 
+// Read books.txt into a vector of books. If one line is damaged, nothing is loaded.
 bool loadBooks(const string& path, vector<Book>& books, string& error)
 {
     vector<vector<string>> records;
@@ -190,6 +199,7 @@ bool loadBooks(const string& path, vector<Book>& books, string& error)
     return true;
 }
 
+// Write all books to books.txt (only their information, not their text).
 bool saveBooks(const string& path, const vector<Book>& books, string& error)
 {
     vector<vector<string>> records;
@@ -201,6 +211,7 @@ bool saveBooks(const string& path, const vector<Book>& books, string& error)
     return writeRecords(path, records, error);
 }
 
+// Read books.txt straight into the Library.
 bool loadBooks(const string& path, Library& library, string& error)
 {
     vector<Book> books;
@@ -215,11 +226,13 @@ bool loadBooks(const string& path, Library& library, string& error)
     return true;
 }
 
+// Write the whole Library to books.txt.
 bool saveBooks(const string& path, const Library& library, string& error)
 {
     return saveBooks(path, library.getAllBooks(), error);
 }
 
+// Read one user's history file. The first line is the newest book.
 bool loadHistory(const string& folder, int userId, vector<ReadingPosition>& records, string& error)
 {
     vector<vector<string>> lines;
@@ -242,6 +255,7 @@ bool loadHistory(const string& folder, int userId, vector<ReadingPosition>& reco
     return true;
 }
 
+// Write one user's history file, newest book first.
 bool saveHistory(const string& folder, int userId, const vector<ReadingPosition>& records,
                  string& error)
 {
@@ -255,6 +269,7 @@ bool saveHistory(const string& folder, int userId, const vector<ReadingPosition>
     return writeRecords(userFile(folder, userId), lines, error);
 }
 
+// Read one user's playlist file, in the order the books were added.
 bool loadPlaylist(const string& folder, int userId, vector<int>& bookIds, string& error)
 {
     vector<vector<string>> lines;
@@ -277,6 +292,7 @@ bool loadPlaylist(const string& folder, int userId, vector<int>& bookIds, string
     return true;
 }
 
+// Write one user's playlist file, in the order the books were added.
 bool savePlaylist(const string& folder, int userId, const vector<int>& bookIds, string& error)
 {
     if (userId < 1) {

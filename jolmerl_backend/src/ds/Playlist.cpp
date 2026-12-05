@@ -1,13 +1,16 @@
 #include "Playlist.h"
-// Custom doubly linked list implementation placeholder.
+// The playlist of one user (a doubly linked list of book IDs).
 using namespace std;
 namespace jolmerl {
+// Make a record with no neighbours yet.
 Book_playlist::Book_playlist(string BID)
     :bookID(BID), prev(nullptr), next(nullptr) {}
 
+// Start with an empty list.
 Playlist::Playlist()
     :sizeofplaylist(0), head(nullptr), tail(nullptr), current(nullptr) {}
 
+// Free all the nodes when the Playlist is destroyed.
 Playlist::~Playlist()
 {
     clearNodes();
@@ -17,6 +20,7 @@ string Book_playlist::getbookid_P(){ //due to book id is in private class, so we
     return bookID;
 }
 
+// Delete every node one by one, then reset head, tail and current.
 void Playlist::clearNodes() //clear all node when we call destructor
 {
     Book_playlist* node =head;
@@ -33,6 +37,8 @@ void Playlist::clearNodes() //clear all node when we call destructor
     sizeofplaylist=0;
 }
 
+// If the book is already in the list, make it current and stop.
+// Otherwise make a new node and join it after the tail.
 bool Playlist::addBooktoplaylist(string BID){
 
     //to check whether that book exist in this history or not
@@ -60,6 +66,8 @@ bool Playlist::addBooktoplaylist(string BID){
     return true;
 }
 
+// Find the book and delete its node. Join the neighbours first, and fix
+// head, tail and current if they pointed to it.
 bool Playlist::removeBookfromplaylist(string BID){
     Book_playlist* cur=head;
     while(cur!=nullptr && cur->getbookid_P()!=BID){
@@ -95,6 +103,7 @@ bool Playlist::removeBookfromplaylist(string BID){
     return true;
 }
 
+// Move current to the book before it. Returns false at the head.
 bool Playlist:: previousBook_P(string &BID, int &Lpage){
     if(current==nullptr || current->prev==nullptr){
         return false;
@@ -105,6 +114,7 @@ bool Playlist:: previousBook_P(string &BID, int &Lpage){
     return true;
 }
 
+// Move current to the book after it. Returns false at the tail.
 bool Playlist:: nextBook_P(string &BID, int &Lpage){
     if(current==nullptr || current->next==nullptr){
         return false;
@@ -115,6 +125,7 @@ bool Playlist:: nextBook_P(string &BID, int &Lpage){
     return true;
 }
 
+// True if the book is in the list.
 bool Playlist:: containsBookinplaylist(string BID){
     Book_playlist *c=head;
     if(c==nullptr){
@@ -130,6 +141,7 @@ bool Playlist:: containsBookinplaylist(string BID){
     return false;
 }
 
+// Make this book current. Returns false if it is not in the list.
 bool Playlist::selectBookfromplaylist(string BID){
     Book_playlist *c=head;
     if(c==nullptr){
@@ -146,6 +158,7 @@ bool Playlist::selectBookfromplaylist(string BID){
     return false;
 }
 
+// Copy all book IDs into a vector, from the head to the tail.
 vector<string> Playlist::allBookIDs() const{
     vector<string> ids;
     for(Book_playlist* c=head; c!=nullptr; c=c->next){

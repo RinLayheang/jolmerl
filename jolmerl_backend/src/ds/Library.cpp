@@ -51,6 +51,8 @@ namespace jolmerl {
         return true;
     }
 
+    // Look for a book by its ID.
+    // Returns a pointer to the book, or nullptr if there is no such book.
     const Book* Library::findBook(int id) const{
         Node* current=head;
         if(head==nullptr){
@@ -65,6 +67,8 @@ namespace jolmerl {
         }return nullptr;
     }
 
+    // Find the book with this ID and change its information.
+    // Returns false if there is no such book.
     bool Library::updateBook(
         int id,
         const string& title,
@@ -97,6 +101,7 @@ namespace jolmerl {
         return false;
     }
 
+    // Delete the book with this ID, and join the book before it to the book after it.
     void Library::deleteBook(int id){
         // Step 1: search until we find the ID
         Node* current = head;
@@ -126,6 +131,7 @@ namespace jolmerl {
         size--;
     }
 
+    // Copy all books into a vector, from the first book (head) to the last (tail).
     std::vector<Book> Library::getAllBooks() const {
         std::vector<Book> books;
         for (Node* current = head; current != nullptr; current = current->next) {

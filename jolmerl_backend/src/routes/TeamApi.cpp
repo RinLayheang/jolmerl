@@ -95,18 +95,21 @@ string sampleText(const Book& book)
         "knowing there would be more to see tomorrow.";
 }
 
+// The one account store used by the whole server.
 AccountStore& accountStore()
 {
     static AccountStore store;
     return store;
 }
 
+// The one session store (who is logged in) used by the whole server.
 SessionStore& sessionStore()
 {
     static SessionStore store;
     return store;
 }
 
+// Paths of the data files and folders.
 string booksFile() { return (dataFolder / "books.txt").string(); }
 string historyFolder() { return (dataFolder / "history").string(); }
 string playlistFolder() { return (dataFolder / "playlist").string(); }
@@ -118,6 +121,7 @@ fs::path bookPath(int id, const string& type)
     return dataFolder / "books" / (to_string(id) + (type == "pdf" ? ".pdf" : ".txt"));
 }
 
+// Read a whole file into 'content'. Returns false if it cannot be opened.
 bool readWholeFile(const fs::path& path, string& content)
 {
     ifstream file(path, ios::binary);
@@ -244,6 +248,7 @@ bool writePlaylist(int userId) // lock storeMutex before calling
 
 } // end of the private helpers
 
+// Prepare the data folder, load books and accounts, and make the demo data on the first start.
 bool startData(string& error)
 {
     // JOLMERL_DATA_DIR can point tests at another folder.
@@ -276,12 +281,14 @@ bool startData(string& error)
 
 // ----- books -----
 
+// Give a copy of every book.
 vector<Book> getAllBooks()
 {
     const lock_guard<mutex> lock(storeMutex);
     return library.getAllBooks();
 }
 
+// Find one book by ID. Returns nullptr if there is none.
 const Book* findBook(int id)
 {
     // Give each server thread its own copy, so an edit or delete by another
@@ -296,18 +303,21 @@ const Book* findBook(int id)
     return copy.get();
 }
 
+// Give the next free book ID.
 int nextBookId()
 {
     const lock_guard<mutex> lock(storeMutex);
     return ++highestId; // reserved even if the upload later fails
 }
 
+// Add a new book and keep the highest ID up to date.
 bool addBook(const Book& book)
 {
     const lock_guard<mutex> lock(storeMutex);
     return library.addBook(book);
 }
 
+// Change a book that is already in the library.
 bool updateBook(const Book& book)
 {
     const lock_guard<mutex> lock(storeMutex);
@@ -317,12 +327,14 @@ bool updateBook(const Book& book)
                               book.getDescrip());
 }
 
+// Remove a book from the library.
 void deleteBook(int id)
 {
     const lock_guard<mutex> lock(storeMutex);
     library.deleteBook(id);
 }
 
+// Check an uploaded file. Returns "txt" or "pdf", or "" and an error message.
 string checkUpload(const string& fileName, const string& content, string& error)
 {
     const size_t maxUploadBytes = 5 * 1024 * 1024;
@@ -366,6 +378,7 @@ void addPages(const string& text, size_t pageSize, vector<string>& pages)
 }
 }
 
+// Cut a text into pages. A form feed starts a new page.
 vector<string> splitPages(const string& text, size_t pageSize)
 {
     vector<string> pages;
@@ -383,6 +396,7 @@ vector<string> splitPages(const string& text, size_t pageSize)
     return pages;
 }
 
+// Save the book list to books.txt.
 bool saveBooks()
 {
     const lock_guard<mutex> lock(storeMutex);
@@ -393,6 +407,7 @@ bool saveBooks()
     return false;
 }
 
+// Save the file of a book (TXT or PDF) and give back its path.
 bool saveBookFile(int bookId, const string& type, const string& content, string& savedPath)
 {
     const lock_guard<mutex> lock(storeMutex);
@@ -404,12 +419,14 @@ bool saveBookFile(int bookId, const string& type, const string& content, string&
     return true;
 }
 
+// Read the file of a book. Returns false if it is missing or empty.
 bool readBookFile(const Book& book, string& content)
 {
     const lock_guard<mutex> lock(storeMutex);
     return readWholeFile(bookPath(book.getID(), book.getFiletype()), content) && !content.empty();
 }
 
+// Delete the file of a book.
 bool removeBookFile(const Book& book)
 {
     const lock_guard<mutex> lock(storeMutex);
@@ -420,36 +437,43 @@ bool removeBookFile(const Book& book)
 
 // ----- accounts and sessions -----
 
+// Make a new account.
 bool registerUser(const string& username, const string& password, string& error)
 {
     return accountStore().registerUser(username, password, error);
 }
 
+// Check the username and password. Returns the user or nullptr.
 const User* verifyLogin(const string& username, const string& password)
 {
     return accountStore().verifyLogin(username, password);
 }
 
+// Find a user by ID.
 const User* findUserById(int id)
 {
     return accountStore().findUserById(id);
 }
 
+// Make a random token for a session or for CSRF.
 string randomToken()
 {
     return randomHex(16); // 32 characters
 }
 
+// Start a session for this user and give back its token.
 string createSession(int userId)
 {
     return sessionStore().create(userId);
 }
 
+// Give the user ID for a session token, or -1 if the token is not valid.
 int findUserId(const string& token)
 {
     return sessionStore().findUserId(token);
 }
 
+// End a session (log out).
 void destroySession(const string& token)
 {
     sessionStore().destroy(token);
@@ -457,24 +481,28 @@ void destroySession(const string& token)
 
 // ----- reading history -----
 
+// Put a book at the front of the user's history, with the page they are on.
 void addToHistory(int userId, int bookId, int page)
 {
     const lock_guard<mutex> lock(storeMutex);
     historyOf(userId).list.addOrUpdate(to_string(bookId), page);
 }
 
+// The page where the user stopped in this book, or 0.
 int getSavedPage(int userId, int bookId)
 {
     const lock_guard<mutex> lock(storeMutex);
     return historyOf(userId).list.getSavedPage(to_string(bookId));
 }
 
+// Save the user's history to its file.
 bool saveHistory(int userId)
 {
     const lock_guard<mutex> lock(storeMutex);
     return writeHistory(userId);
 }
 
+// Remove a deleted book from every user's history.
 void removeFromAllHistories(int bookId)
 {
     const lock_guard<mutex> lock(storeMutex);
@@ -494,6 +522,7 @@ void removeFromAllHistories(int bookId)
             writeHistory(userId);
 }
 
+// Give the user's history, newest first.
 vector<HistoryEntry> getHistory(int userId)
 {
     const lock_guard<mutex> lock(storeMutex);
@@ -503,18 +532,21 @@ vector<HistoryEntry> getHistory(int userId)
     return entries;
 }
 
+// Remove one book from the user's history.
 bool removeFromHistory(int userId, int bookId)
 {
     const lock_guard<mutex> lock(storeMutex);
     return historyOf(userId).list.removeBook(to_string(bookId));
 }
 
+// Remove every book from the user's history.
 void clearHistory(int userId)
 {
     const lock_guard<mutex> lock(storeMutex);
     historyOf(userId).list.clear();
 }
 
+// Find the book before or after this one in the history (older or newer).
 bool historyNeighbour(int userId, int bookId, bool older, int& otherBookId)
 {
     const lock_guard<mutex> lock(storeMutex);
@@ -534,6 +566,7 @@ bool historyNeighbour(int userId, int bookId, bool older, int& otherBookId)
 
 // ----- playlist -----
 
+// Give the user's playlist in order.
 vector<int> getPlaylist(int userId)
 {
     const lock_guard<mutex> lock(storeMutex);
@@ -543,12 +576,14 @@ vector<int> getPlaylist(int userId)
     return ids;
 }
 
+// True if the book is in the user's playlist.
 bool inPlaylist(int userId, int bookId)
 {
     const lock_guard<mutex> lock(storeMutex);
     return playlistOf(userId).list.containsBookinplaylist(to_string(bookId));
 }
 
+// Add a book at the end of the user's playlist. False if it is already there.
 bool addToPlaylist(int userId, int bookId)
 {
     const lock_guard<mutex> lock(storeMutex);
@@ -558,18 +593,21 @@ bool addToPlaylist(int userId, int bookId)
     return playlist.list.addBooktoplaylist(to_string(bookId));
 }
 
+// Remove one book from the user's playlist.
 bool removeFromPlaylist(int userId, int bookId)
 {
     const lock_guard<mutex> lock(storeMutex);
     return playlistOf(userId).list.removeBookfromplaylist(to_string(bookId));
 }
 
+// Save the user's playlist to its file.
 bool savePlaylist(int userId)
 {
     const lock_guard<mutex> lock(storeMutex);
     return writePlaylist(userId);
 }
 
+// Remove a deleted book from every user's playlist.
 void removeFromAllPlaylists(int bookId)
 {
     const lock_guard<mutex> lock(storeMutex);
@@ -588,6 +626,7 @@ void removeFromAllPlaylists(int bookId)
             writePlaylist(userId);
 }
 
+// Find the book before or after this one in the playlist.
 bool playlistNeighbour(int userId, int bookId, bool previous, int& otherBookId)
 {
     const lock_guard<mutex> lock(storeMutex);

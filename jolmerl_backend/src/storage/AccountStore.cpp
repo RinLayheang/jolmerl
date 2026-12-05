@@ -10,6 +10,7 @@ using namespace std;
 namespace jolmerl {
 namespace {
 
+// A username has 3 to 24 small letters, numbers or underscores.
 bool validUsername(const string& name)
 {
     return name.size() >= 3 && name.size() <= 24 &&
@@ -18,6 +19,7 @@ bool validUsername(const string& name)
 
 }
 
+// Load users.txt once, before anything else.
 bool AccountStore::load(const string& path, string& error)
 {
     const lock_guard<mutex> lock(mutex_);
@@ -27,6 +29,7 @@ bool AccountStore::load(const string& path, string& error)
     return true;
 }
 
+// Find an account by username, or nullptr.
 const User* AccountStore::findByName(const string& username) const
 {
     for (const auto& user : users_)
@@ -35,11 +38,14 @@ const User* AccountStore::findByName(const string& username) const
     return nullptr;
 }
 
+// Make a normal account.
 bool AccountStore::registerUser(const string& username, const string& password, string& error)
 {
     return addAccount(username, password, "user", error); // registration never makes an admin
 }
 
+// Check the username and password, hash the password, give the account
+// the next free ID, and save users.txt. If saving fails, the account is removed again.
 bool AccountStore::addAccount(const string& username, const string& password, const string& role,
                               string& error)
 {
@@ -84,6 +90,7 @@ bool AccountStore::addAccount(const string& username, const string& password, co
     return true;
 }
 
+// Check a username and password. Returns the user, or nullptr if wrong.
 const User* AccountStore::verifyLogin(const string& username, const string& password) const
 {
     if (password.size() > 128)
@@ -102,6 +109,7 @@ const User* AccountStore::verifyLogin(const string& username, const string& pass
     return verifyPassword(password, user->passwordHash()) ? user : nullptr;
 }
 
+// Find an account by ID, or nullptr.
 const User* AccountStore::findUserById(int id) const
 {
     const lock_guard<mutex> lock(mutex_);
@@ -111,6 +119,7 @@ const User* AccountStore::findUserById(int id) const
     return nullptr;
 }
 
+// True if there are no accounts yet.
 bool AccountStore::empty() const
 {
     const lock_guard<mutex> lock(mutex_);

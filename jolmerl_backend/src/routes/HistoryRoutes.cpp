@@ -12,11 +12,13 @@ using namespace std;
 
 namespace
 {
+// Show the error page for a wrong CSRF token.
 crow::response badToken(const crow::request& request)
 {
     return web::errorPage(request, 400, "Bad request", "Reload the page and try again.");
 }
 
+// History page: the books the user read, newest first.
 crow::response showHistory(const crow::request& request)
 {
     const jolmerl::User* user = web::currentUser(request);
@@ -43,6 +45,7 @@ crow::response showHistory(const crow::request& request)
     return web::render("history.html", page);
 }
 
+// Remove one book from the history.
 crow::response removeBook(const crow::request& request)
 {
     const jolmerl::User* user = web::currentUser(request);
@@ -59,6 +62,7 @@ crow::response removeBook(const crow::request& request)
     return web::redirectWithMessage("/history", "removed");
 }
 
+// Remove every book from the history.
 crow::response clearAll(const crow::request& request)
 {
     const jolmerl::User* user = web::currentUser(request);
@@ -74,6 +78,7 @@ crow::response clearAll(const crow::request& request)
 }
 }
 
+// Connect the history URLs to the functions above.
 void registerHistoryRoutes(crow::SimpleApp& app)
 {
     CROW_ROUTE(app, "/history")

@@ -19,6 +19,7 @@ const unsigned long rounds = 600000; // slow on purpose, to slow down guessing
 const size_t saltBytes = 16;
 const size_t hashBytes = 32;
 
+// Turn bytes into hex text, for example 255 becomes "ff".
 string toHex(const vector<unsigned char>& data)
 {
     static const char digits[] = "0123456789abcdef";
@@ -30,6 +31,7 @@ string toHex(const vector<unsigned char>& data)
     return text;
 }
 
+// Turn hex text back into bytes. Returns false if the text is not valid hex.
 bool fromHex(const string& text, vector<unsigned char>& data)
 {
     if (text.empty() || text.size() % 2 != 0 ||
@@ -41,6 +43,7 @@ bool fromHex(const string& text, vector<unsigned char>& data)
     return true;
 }
 
+// Make random bytes with Windows (used for the salt and for tokens).
 vector<unsigned char> randomBytes(size_t count)
 {
     vector<unsigned char> data(count);
@@ -50,6 +53,7 @@ vector<unsigned char> randomBytes(size_t count)
     return data;
 }
 
+// Mix the password with the salt many times (PBKDF2) and give back the key.
 vector<unsigned char> derive(const string& password, vector<unsigned char> salt,
                              unsigned long iterations)
 {
@@ -72,11 +76,13 @@ vector<unsigned char> derive(const string& password, vector<unsigned char> salt,
 
 }
 
+// Random text made of 'bytes' random bytes written in hex.
 string randomHex(size_t bytes)
 {
     return toHex(randomBytes(bytes));
 }
 
+// Make the text we save instead of the password: method, rounds, salt and hash.
 string hashPassword(const string& password)
 {
     const vector<unsigned char> salt = randomBytes(saltBytes);
@@ -84,6 +90,7 @@ string hashPassword(const string& password)
            toHex(derive(password, salt, rounds));
 }
 
+// Check a typed password against the saved text. True if it matches.
 bool verifyPassword(const string& password, const string& savedHash)
 {
     // Cut the saved text at each $.

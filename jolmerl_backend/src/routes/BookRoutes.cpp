@@ -18,6 +18,7 @@ using jolmerl::Book;
 
 const size_t shelfSize = 7; // books on the "Recently Added" shelf
 
+// Make the text lower case, for searching.
 string lower(string value)
 {
     transform(value.begin(), value.end(), value.begin(),
@@ -25,12 +26,14 @@ string lower(string value)
     return value;
 }
 
+// Read one value from the URL (for example ?q=story).
 string parameter(const crow::request& request, const char* name)
 {
     const char* value = request.url_params.get(name);
     return value ? value : "";
 }
 
+// Discover page: the list of books with search and filter.
 crow::response discover(const crow::request& request)
 {
     const string query = parameter(request, "q");
@@ -71,6 +74,7 @@ crow::response discover(const crow::request& request)
     return web::render("home.html", page);
 }
 
+// Book details page.
 crow::response details(const crow::request& request, const string& id)
 {
     const int number = web::parseId(id);
@@ -95,6 +99,7 @@ crow::response details(const crow::request& request, const string& id)
 }
 }
 
+// Connect the book URLs to the functions above.
 void registerBookRoutes(crow::SimpleApp& app)
 {
     CROW_ROUTE(app, "/")([](const crow::request& request) {

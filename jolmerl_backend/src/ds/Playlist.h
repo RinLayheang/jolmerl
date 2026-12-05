@@ -1,12 +1,12 @@
 #pragma once
-// Per-user doubly linked list; saved books and next/previous.
-// TODO: implement owned nodes with previous/next pointers, head/tail, cleanup,
-// and safe empty/single-node operations. Do not substitute std::list.
+// The playlist of ONE user: a doubly linked list of book IDs.
+// New books are added at the tail, so the order is the order they were added.
 #include<string>
 #include<vector>
 using namespace std;
 namespace jolmerl {
 
+// One record in the playlist: a book ID.
 class Book_playlist{
 private:
     string bookID;
@@ -21,6 +21,8 @@ public:
     string getbookid_P();
 };
 
+// The playlist. head = first book, tail = last book,
+// current = the book that previousBook_P and nextBook_P move from.
 class Playlist{
 private:
     int sizeofplaylist;
@@ -40,11 +42,17 @@ public:
 
     void clearNodes();
 
+    // Add a book at the tail. If it is already there, it only becomes current.
     bool addBooktoplaylist(string BID);
+    // Delete one book. Returns false if it is not in the list.
     bool removeBookfromplaylist(string BID);
+    // Move current to the book before it. Returns false at the head.
     bool previousBook_P(string &BID, int &Lpage );
+    // Move current to the book after it. Returns false at the tail.
     bool nextBook_P(string &BID, int &Lpage);
+    // True if the book is in the list.
     bool containsBookinplaylist(string BID);
+    // Make this book current. Returns false if it is not in the list.
     bool selectBookfromplaylist(string BID);
 
     // All book IDs from head to tail, for the playlist page and for saving.

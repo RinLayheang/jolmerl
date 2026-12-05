@@ -15,18 +15,21 @@ namespace
 {
 using jolmerl::Book;
 
+// Find the book from the ID in the URL. Returns nullptr if there is none.
 const Book* bookFromAddress(const string& id)
 {
     const int number = web::parseId(id);
     return number < 0 ? nullptr : jolmerl::findBook(number);
 }
 
+// Show the error page when the book does not exist.
 crow::response missingBook(const crow::request& request)
 {
     return web::errorPage(request, 404, "Book not found",
                           "This book is unavailable. Return to Discover to browse the catalog.");
 }
 
+// Show the error page when the book file is missing.
 crow::response missingFile(const crow::request& request)
 {
     return web::errorPage(request, 404, "File not found",
@@ -45,6 +48,7 @@ int choosePage(const crow::request& request, int saved, int total)
     return max(1, min(page, total));
 }
 
+// Reader page: show one page of a book and save the page in the history.
 crow::response read(const crow::request& request, const string& id)
 {
     const jolmerl::User* user = web::currentUser(request);
@@ -140,6 +144,7 @@ crow::response pdfFile(const crow::request& request, const string& id)
 }
 }
 
+// Connect the reader URLs to the functions above.
 void registerReaderRoutes(crow::SimpleApp& app)
 {
     CROW_ROUTE(app, "/reader/<string>")([](const crow::request& request, const string& id) {

@@ -11,11 +11,13 @@ using namespace std;
 
 namespace
 {
+// Show the error page for a wrong CSRF token.
 crow::response badToken(const crow::request& request)
 {
     return web::errorPage(request, 400, "Bad request", "Reload the page and try again.");
 }
 
+// Playlist page: the books the user saved, in order.
 crow::response showPlaylist(const crow::request& request)
 {
     const jolmerl::User* user = web::currentUser(request);
@@ -38,6 +40,7 @@ crow::response showPlaylist(const crow::request& request)
     return web::render("playlist.html", page);
 }
 
+// Add a book to the playlist.
 crow::response addBook(const crow::request& request)
 {
     const jolmerl::User* user = web::currentUser(request);
@@ -60,6 +63,7 @@ crow::response addBook(const crow::request& request)
     return web::redirectWithMessage("/playlist", "added");
 }
 
+// Remove one book from the playlist.
 crow::response removeBook(const crow::request& request)
 {
     const jolmerl::User* user = web::currentUser(request);
@@ -77,6 +81,7 @@ crow::response removeBook(const crow::request& request)
 }
 }
 
+// Connect the playlist URLs to the functions above.
 void registerPlaylistRoutes(crow::SimpleApp& app)
 {
     CROW_ROUTE(app, "/playlist")

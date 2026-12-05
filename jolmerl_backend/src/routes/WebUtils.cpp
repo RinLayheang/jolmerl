@@ -11,6 +11,7 @@ const char* const csrfCookie = "jm_csrf";
 const char* const nextCookie = "jm_next";
 namespace { const char* const messageCookie = "jm_message"; }
 
+// Read the value of one cookie from the request.
 string cookie(const crow::request& request, const string& name)
 {
     // The header looks like: first=1; second=2
@@ -30,6 +31,7 @@ string cookie(const crow::request& request, const string& name)
     return "";
 }
 
+// Add a cookie to the response.
 void setCookie(crow::response& response, const string& name, const string& value)
 {
     // HttpOnly: page scripts cannot read it. SameSite: other sites cannot post it.
@@ -37,11 +39,13 @@ void setCookie(crow::response& response, const string& name, const string& value
     response.add_header("Set-Cookie", name + "=" + value + "; Path=/; HttpOnly; SameSite=Lax");
 }
 
+// Delete a cookie by making it expire.
 void clearCookie(crow::response& response, const string& name)
 {
     response.add_header("Set-Cookie", name + "=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0");
 }
 
+// The user who is logged in, or nullptr if nobody is.
 const jolmerl::User* currentUser(const crow::request& request)
 {
     const string token = cookie(request, sessionCookie);
@@ -51,6 +55,7 @@ const jolmerl::User* currentUser(const crow::request& request)
     return id < 0 ? nullptr : jolmerl::findUserById(id);
 }
 
+// Read the fields of a submitted form.
 crow::query_string formData(const crow::request& request)
 {
     // Our forms are small. Ignore anything unusually large.
@@ -59,12 +64,14 @@ crow::query_string formData(const crow::request& request)
     return crow::query_string(request.body, false);
 }
 
+// Get one field from a form, or "" if it is missing.
 string field(const crow::query_string& form, const char* name)
 {
     const char* value = form.get(name);
     return value ? value : "";
 }
 
+// Make the values every page needs (user, menu, CSRF token).
 Page makePage(const crow::request& request, const string& activeUrl)
 {
     const jolmerl::User* user = currentUser(request);
@@ -103,6 +110,7 @@ Page makePage(const crow::request& request, const string& activeUrl)
     return page;
 }
 
+// Fill a template with the page values and send it.
 crow::response render(const char* templateName, Page& page, int status)
 {
     crow::response response(status, crow::mustache::load(templateName).render_string(page.context));
@@ -115,6 +123,7 @@ crow::response render(const char* templateName, Page& page, int status)
     return response;
 }
 
+// Show an error page with a status code, a title and a message.
 crow::response errorPage(const crow::request& request, int status,
                          const string& heading, const string& detail)
 {
@@ -124,6 +133,7 @@ crow::response errorPage(const crow::request& request, int status,
     return render("error.html", page, status);
 }
 
+// Send the browser to another page.
 crow::response redirect(const string& location)
 {
     crow::response response(303);
@@ -131,6 +141,7 @@ crow::response redirect(const string& location)
     return response;
 }
 
+// Redirect and show a short message on the next page.
 crow::response redirectWithMessage(const string& location, const string& code)
 {
     crow::response response = redirect(location);
@@ -138,6 +149,7 @@ crow::response redirectWithMessage(const string& location, const string& code)
     return response;
 }
 
+// Read the message cookie, show it on the page, and clear it.
 void takeMessage(const crow::request& request, Page& page)
 {
     // Only known codes are used, so the cookie cannot put its own text on a page.
@@ -159,6 +171,7 @@ void takeMessage(const crow::request& request, Page& page)
     page.clearMessage = !code.empty();
 }
 
+// Turn text into an ID. Returns -1 if it is not a number.
 int parseId(const string& text)
 {
     if (text.empty() || text.size() > 9 || text.find_first_not_of("0123456789") != string::npos)
@@ -166,12 +179,14 @@ int parseId(const string& text)
     return stoi(text);
 }
 
+// Check that the form token is the same as the cookie token.
 bool validCsrf(const crow::request& request, const crow::query_string& form)
 {
     const string token = cookie(request, csrfCookie);
     return token.size() == 32 && field(form, "csrf_token") == token;
 }
 
+// True if the path stays on this website (stops redirects to other sites).
 bool isLocalPath(const string& path)
 {
     if (path.empty() || path[0] != '/' || path.compare(0, 2, "//") == 0)
@@ -180,6 +195,7 @@ bool isLocalPath(const string& path)
                                   "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_-") == string::npos;
 }
 
+// Send a visitor to the login page, then back to 'returnPath'.
 crow::response signInFirst(const string& returnPath)
 {
     crow::response response = redirect("/login");
@@ -188,6 +204,7 @@ crow::response signInFirst(const string& returnPath)
     return response;
 }
 
+// Placeholder page for a feature that is not built yet. Checks the sign in and the admin role first.
 crow::response notReady(const crow::request& request, Access access,
                         const string& activeUrl, const string& returnPath)
 {

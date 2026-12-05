@@ -19,6 +19,7 @@ string quoted(const string& line, const string& key)
 
 }
 
+// Read the parts of an uploaded form (fields and the file).
 bool parseUpload(const crow::request& request, UploadForm& form)
 {
     const string type = request.get_header_value("Content-Type");
@@ -66,6 +67,7 @@ bool parseUpload(const crow::request& request, UploadForm& form)
     return false; // too many parts
 }
 
+// Get the value of one text field of the upload form.
 string value(const UploadForm& form, const string& name)
 {
     const auto found = form.find(name);

@@ -33,7 +33,7 @@ endif()
 
 # Console tests: build, then run  ctest --test-dir build --output-on-failure
 enable_testing()
-foreach(name storage library history history_ops playlist)
+foreach(name storage library history history_ops playlist book)
   add_executable(test_${name} tests/test_${name}.cpp)
   target_link_libraries(test_${name} PRIVATE jolmerl_core)
   add_test(NAME ${name} COMMAND test_${name})

@@ -37,17 +37,20 @@ bool requireAdmin(const crow::request& request, crow::response& response)
     return false;
 }
 
+// Show the error page for a wrong CSRF token.
 crow::response badToken(const crow::request& request)
 {
     return web::errorPage(request, 400, "Bad request",
                           "The form has expired. Go back, reload the page and try again.");
 }
 
+// Show the error page when the book does not exist.
 crow::response missingBook(const crow::request& request)
 {
     return web::errorPage(request, 404, "Book not found", "This book is not in the catalog.");
 }
 
+// Admin page: the list of all books.
 crow::response dashboard(const crow::request& request)
 {
     const auto all = jolmerl::getAllBooks();
@@ -105,6 +108,7 @@ crow::response showUploadForm(const crow::request& request, const BookFields& fi
     return web::render("custom_book.html", page, status);
 }
 
+// Remove spaces from the start and the end.
 string trim(const string& value)
 {
     const size_t first = value.find_first_not_of(" \t\r\n");
@@ -123,6 +127,7 @@ string cleanLines(const string& value)
     return out;
 }
 
+// Check the book form. Returns an error message, or "" if all is fine.
 string checkFields(const BookFields& fields)
 {
     if (fields.title.empty() || fields.title.size() > 120 ||
@@ -245,6 +250,7 @@ crow::response saveBook(const crow::request& request, int bookId, bool userUploa
     return web::redirectWithMessage(next, "saved");
 }
 
+// Delete a book, its file, and its history and playlist records.
 crow::response removeBook(const crow::request& request, int bookId)
 {
     if (!web::validCsrf(request, web::formData(request)))
@@ -265,6 +271,7 @@ crow::response removeBook(const crow::request& request, int bookId)
     return web::redirectWithMessage("/admin", "deleted");
 }
 
+// Admin page: add a new book.
 crow::response newBook(const crow::request& request)
 {
     crow::response denied;
@@ -275,6 +282,7 @@ crow::response newBook(const crow::request& request)
     return showForm(request, -1, BookFields{}, 200, "");
 }
 
+// Page where a signed-in user uploads a book.
 crow::response uploadBook(const crow::request& request)
 {
     if (!web::currentUser(request))
@@ -284,6 +292,7 @@ crow::response uploadBook(const crow::request& request)
     return showUploadForm(request, BookFields{}, 200, "");
 }
 
+// Admin page: change a book.
 crow::response editBook(const crow::request& request, const string& id)
 {
     crow::response denied;
@@ -310,6 +319,7 @@ crow::response editBook(const crow::request& request, const string& id)
 }
 }
 
+// Connect the admin URLs to the functions above.
 void registerAdminRoutes(crow::SimpleApp& app)
 {
     CROW_ROUTE(app, "/admin")([](const crow::request& request) {

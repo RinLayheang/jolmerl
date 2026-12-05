@@ -6,6 +6,7 @@
 
 using namespace std;
 
+// Turn a book into the values a template needs.
 crow::json::wvalue bookView(const jolmerl::Book& book)
 {
     const string id = to_string(book.getID());

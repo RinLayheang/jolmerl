@@ -1,12 +1,12 @@
 #pragma once
 
-// Per-user doubly linked list; back/forward, resume, delete one/clear all.
-// TODO: implement owned nodes with previous/next pointers, head/tail, cleanup,
-// and safe empty/single-node operations. Do not substitute std::list.
+// The reading history of ONE user: a doubly linked list.
+// Each node keeps a book ID and the last page read. head is the newest book.
 #include<string>
 using namespace std;
 
 namespace jolmerl {
+// One record in the history: a book ID and the last page read.
 class Node{
 private:
     string bookID;
@@ -22,6 +22,8 @@ public:
     string getbookid();
 };
 
+// The history list. head = newest book, tail = oldest book,
+// current = the record that previousBook and nextBook move from.
 class History{
 public:
     int size;
@@ -36,11 +38,17 @@ public:
 
     void clearNodes();
 
+    // Add a book at the head, or change its page if it is already there.
     bool addOrUpdate(string BID, int Lpage);
+    // Change the page of a book that is already in the list.
     bool updatePage(string BID, int Lpage);
+    // Delete one record. Returns false if the book is not in the list.
     bool removeBook(string BID);
+    // True if the book is in the list.
     bool search(string BID);
+    // Delete every record.
     void clear();
+    // The saved page of a book, or 0 if it was not read.
     int getSavedPage(string BID) const;
 
     // Move `current` to the older/newer record. False at the end of the list.
