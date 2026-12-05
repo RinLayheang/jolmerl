@@ -81,4 +81,18 @@ void removeFromAllPlaylists(int bookId);                 // used when a book is 
 // The book before (previous = true) or after this one in the playlist. False at the ends.
 bool playlistNeighbour(int userId, int bookId, bool previous, int& otherBookId);
 
+// Writing a book: drafts. One file for each draft, data/drafts/<userId>_<draftId>.txt.
+// Only the owner of a draft can read, change or delete it (the user ID is part of the name).
+struct Draft {
+    int id = 0;
+    std::string title, category, content;
+    long long updated = 0;   // seconds since 1970, set when the draft is saved
+};
+// Save a draft. draftId <= 0 makes a new one. Returns the draft ID, or -1 if it fails.
+int saveDraft(int userId, int draftId, const std::string& title, const std::string& category,
+              const std::string& content);
+bool getDraft(int userId, int draftId, Draft& draft);     // false if it is not this user's draft
+std::vector<Draft> getDrafts(int userId);                 // newest first
+bool deleteDraft(int userId, int draftId);                // false if it was not there
+
 }

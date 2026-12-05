@@ -56,10 +56,10 @@ const jolmerl::User* currentUser(const crow::request& request)
 }
 
 // Read the fields of a submitted form.
-crow::query_string formData(const crow::request& request)
+crow::query_string formData(const crow::request& request, size_t maxBytes)
 {
-    // Our forms are small. Ignore anything unusually large.
-    if (request.body.size() > 10000)
+    // Most forms are small, so a larger body is ignored. The writing page asks for more.
+    if (request.body.size() > maxBytes)
         return crow::query_string();
     return crow::query_string(request.body, false);
 }
@@ -82,7 +82,7 @@ Page makePage(const crow::request& request, const string& activeUrl)
         {"Discover", "/", "discover"},
         {"Playlist", "/playlist", "playlist"},
         {"Reading History", "/history", "history"},
-        {"Upload a Book", "/custom-book", "write"},
+        {"Write a Book", "/write-book", "write"},
         {"Admin", "/admin", "admin"},
     };
 
@@ -156,6 +156,12 @@ void takeMessage(const crow::request& request, Page& page)
     const string code = cookie(request, messageCookie);
     if (code == "saved")
         page.context["message"] = "Book saved.";
+    else if (code == "published")
+        page.context["message"] = "Your book is published.";
+    else if (code == "draftsaved")
+        page.context["message"] = "Draft saved.";
+    else if (code == "draftdeleted")
+        page.context["message"] = "Draft deleted.";
     else if (code == "deleted")
         page.context["message"] = "Book deleted.";
     else if (code == "removed")

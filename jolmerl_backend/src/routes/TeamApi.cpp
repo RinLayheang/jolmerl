@@ -20,6 +20,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
+#include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
@@ -113,6 +114,13 @@ SessionStore& sessionStore()
 string booksFile() { return (dataFolder / "books.txt").string(); }
 string historyFolder() { return (dataFolder / "history").string(); }
 string playlistFolder() { return (dataFolder / "playlist").string(); }
+string draftsFolder() { return (dataFolder / "drafts").string(); }
+
+// The file of one draft. Built from two numbers only, so a request cannot point elsewhere.
+fs::path draftPath(int userId, int draftId)
+{
+    return fs::path(draftsFolder()) / (to_string(userId) + "_" + to_string(draftId) + ".txt");
+}
 
 // Built from the ID and type only, so nothing in a request or in books.txt
 // can point outside data/books/.
@@ -255,7 +263,7 @@ bool startData(string& error)
     const char* chosen = getenv("JOLMERL_DATA_DIR");
     dataFolder = chosen && *chosen ? chosen : JOLMERL_DATA_DIR;
     error_code code;
-    for (const char* name : {"books", "history", "playlist"})
+    for (const char* name : {"books", "history", "playlist", "drafts"})
         fs::create_directories(dataFolder / name, code);
 
     {
@@ -640,6 +648,116 @@ bool playlistNeighbour(int userId, int bookId, bool previous, int& otherBookId)
         return false;
     otherBookId = stoi(other);
     return true;
+}
+
+// ----- drafts (writing a book) -----
+
+namespace {
+// Read one draft file: line 1 title, line 2 category, line 3 time, then the text.
+bool readDraft(const fs::path& path, int draftId, Draft& draft)
+{
+    string all;
+    if (!readWholeFile(path, all))
+        return false;
+    const size_t first = all.find('\n');
+    const size_t second = first == string::npos ? string::npos : all.find('\n', first + 1);
+    const size_t third = second == string::npos ? string::npos : all.find('\n', second + 1);
+    if (third == string::npos)
+        return false;
+    draft.id = draftId;
+    draft.title = all.substr(0, first);
+    draft.category = all.substr(first + 1, second - first - 1);
+    const string time = all.substr(second + 1, third - second - 1);
+    draft.updated = time.empty() || time.find_first_not_of("0123456789") != string::npos
+                        ? 0 : stoll(time);
+    draft.content = all.substr(third + 1);
+    return true;
+}
+
+// A title or category must stay on one line in the file.
+string oneLine(string text)
+{
+    for (char& ch : text)
+        if (ch == '\n' || ch == '\r')
+            ch = ' ';
+    return text;
+}
+}
+
+// Save a draft. draftId <= 0 makes a new one. Returns the draft ID, or -1 if it fails.
+int saveDraft(int userId, int draftId, const string& title, const string& category,
+              const string& content)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    if (draftId > 0) {
+        Draft old;
+        if (!readDraft(draftPath(userId, draftId), draftId, old))
+            return -1; // not this user's draft
+    } else {
+        // A new draft gets the next number after the user's highest one.
+        int highest = 0;
+        error_code code;
+        const string prefix = to_string(userId) + "_";
+        for (const auto& file : fs::directory_iterator(draftsFolder(), code)) {
+            const string name = file.path().stem().string();
+            if (name.compare(0, prefix.size(), prefix) != 0)
+                continue;
+            const string number = name.substr(prefix.size());
+            if (!number.empty() && number.size() <= 9 &&
+                number.find_first_not_of("0123456789") == string::npos)
+                highest = max(highest, stoi(number));
+        }
+        draftId = highest + 1;
+    }
+    const string text = oneLine(title) + "\n" + oneLine(category) + "\n" +
+                        to_string(static_cast<long long>(time(nullptr))) + "\n" + content;
+    if (!writeFileSafely(draftPath(userId, draftId).string(), text))
+        return -1;
+    return draftId;
+}
+
+// Read one draft. False if this user has no draft with that ID.
+bool getDraft(int userId, int draftId, Draft& draft)
+{
+    if (draftId <= 0)
+        return false;
+    const lock_guard<mutex> lock(storeMutex);
+    return readDraft(draftPath(userId, draftId), draftId, draft);
+}
+
+// All the drafts of one user, newest first.
+vector<Draft> getDrafts(int userId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    vector<Draft> drafts;
+    error_code code;
+    const string prefix = to_string(userId) + "_";
+    for (const auto& file : fs::directory_iterator(draftsFolder(), code)) {
+        const string name = file.path().stem().string();
+        if (file.path().extension() != ".txt" || name.compare(0, prefix.size(), prefix) != 0)
+            continue;
+        const string number = name.substr(prefix.size());
+        if (number.empty() || number.size() > 9 ||
+            number.find_first_not_of("0123456789") != string::npos)
+            continue;
+        Draft draft;
+        if (readDraft(file.path(), stoi(number), draft))
+            drafts.push_back(draft);
+    }
+    sort(drafts.begin(), drafts.end(), [](const Draft& a, const Draft& b) {
+        return a.updated != b.updated ? a.updated > b.updated : a.id > b.id;
+    });
+    return drafts;
+}
+
+// Delete one draft. False if it was not there.
+bool deleteDraft(int userId, int draftId)
+{
+    if (draftId <= 0)
+        return false;
+    const lock_guard<mutex> lock(storeMutex);
+    error_code code;
+    return fs::remove(draftPath(userId, draftId), code) && !code;
 }
 
 }

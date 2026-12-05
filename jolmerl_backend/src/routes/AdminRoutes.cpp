@@ -95,8 +95,7 @@ crow::response showForm(const crow::request& request, int bookId, const BookFiel
 crow::response showUploadForm(const crow::request& request, const BookFields& fields,
                               int status, const string& error)
 {
-    web::Page page = web::makePage(request, "/custom-book");
-    page.context["upload_only"] = true;
+    web::Page page = web::makePage(request, "/write-book");
     page.context["ask_pdf_pages"] = true;
     page.context["title"] = fields.title;
     page.context["author"] = fields.author;

@@ -11,6 +11,7 @@
 #include "routes/ReaderRoutes.h"
 #include "routes/TeamApi.h"
 #include "routes/WebUtils.h"
+#include "routes/WriteRoutes.h"
 
 int main()
 {
@@ -26,6 +27,7 @@ int main()
     registerHistoryRoutes(app);
     registerPlaylistRoutes(app);
     registerAdminRoutes(app);
+    registerWriteRoutes(app);
 
     // Styled "not found" page for any other address. A normal route is used because
     // Crow's CROW_CATCHALL_ROUTE runs before the cookies have been read.

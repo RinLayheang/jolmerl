@@ -109,13 +109,4 @@ void registerBookRoutes(crow::SimpleApp& app)
     CROW_ROUTE(app, "/book/<string>")([](const crow::request& request, const string& id) {
         return details(request, id);
     });
-
-    // Writing in the browser is an extra (Final checkpoint). Opening the address
-    // goes to the upload page, which is in AdminRoutes.cpp with the saving code.
-    CROW_ROUTE(app, "/write-book").methods(crow::HTTPMethod::Get, crow::HTTPMethod::Post)
-    ([](const crow::request& request) {
-        if (request.method == crow::HTTPMethod::Get)
-            return web::redirect("/custom-book");
-        return web::notReady(request, web::Access::SignedIn, "/custom-book", "/custom-book");
-    });
 }

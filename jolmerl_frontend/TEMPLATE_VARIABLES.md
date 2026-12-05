@@ -49,9 +49,9 @@ All POST forms send `csrf_token`. On successful writes, redirect with HTTP 303. 
 
 Save the requested page when rendering the reader. The PDF screen updates progress through JolMerl's Previous/Next controls. A native PDF viewer does not expose its internal scroll position to the app.
 
-## Profile, views and writing (Python demo only for now)
+## Profile, views and writing
 
-Crow does not implement these yet. It does not set `has_profile` or `views_label`, so the profile link and view count stay hidden there. Each POST form sends `csrf_token`.
+Crow now implements the **writing** routes below (`/write-book`, `/write-book/new`, `/write-book/:draft_id`, `/write-book/autosave`, `/write-book/:draft_id/delete`). Every signed-in user, admin or not, can write and publish a book. A draft is saved in `data/drafts/<userId>_<draftId>.txt`; publishing makes a normal TXT book posted by the writer (limit 100,000 bytes, a Khmer letter uses 3 bytes). `views_label` on the hub shows the book category. Crow does not implement the **profile** routes or the view count yet, so those stay in the Python demo. Each POST form sends `csrf_token`.
 
 | Route | Template or result | Data or form fields |
 | --- | --- | --- |
