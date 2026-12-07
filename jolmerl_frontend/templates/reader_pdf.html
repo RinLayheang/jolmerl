@@ -21,7 +21,7 @@
         <div class="reader-title"><strong>{{title}}</strong><span>{{author}}</span></div>{{/book}}
         {{>partials/reader_controls.html}}
       </header>
-      <div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percent}}"><span style="width: {{percent}}%"></span></div>
+      <div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percent}}"><span></span></div>
       <iframe class="reader-frame" title="PDF document" src="{{pdf_url}}#page={{page}}&amp;toolbar=0&amp;navpanes=0"></iframe>
       <footer class="reader-foot">
         <a href="{{pdf_url}}#page={{page}}" target="_blank" rel="noopener">Open PDF in a new tab</a>

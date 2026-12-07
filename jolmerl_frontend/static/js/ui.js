@@ -18,3 +18,10 @@ if (menuToggle && CSS.supports('selector(:has(*))')) {
     menuToggle.focus();
   });
 }
+
+// Progress bars: the page gives the percent in aria-valuenow; draw the bar from it.
+document.querySelectorAll('.progress[aria-valuenow]').forEach((bar) => {
+  const percent = Math.min(100, Math.max(0, Number(bar.getAttribute('aria-valuenow')) || 0));
+  const fill = bar.querySelector('span');
+  if (fill) fill.style.width = percent + '%';
+});
