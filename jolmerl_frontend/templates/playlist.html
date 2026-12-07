@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/static/img/logo-icon.svg" type="image/svg+xml">
   <title>Playlist | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
@@ -19,6 +20,5 @@
     <form method="post" action="/playlist/remove"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="book_id" value="{{id}}"><button class="button">Remove</button></form></div></article>{{/playlist}}
     {{^playlist}}<p class="empty">Your playlist is empty. <a href="/">Find a book to add</a>.</p>{{/playlist}}
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

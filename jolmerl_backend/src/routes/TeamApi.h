@@ -53,6 +53,10 @@ bool saveBookFile(int bookId, const std::string& type, const std::string& conten
 bool readBookFile(const Book& book, std::string& content);
 bool removeBookFile(const Book& book);
 
+// Views: how many times a book page was opened. Saved in data/views.txt.
+int getBookViews(int bookId);
+int addBookView(int bookId); // adds one, saves, gives the new total
+
 // An (history list) and Meas (saving it).
 void addToHistory(int userId, int bookId, int page); // adds, or updates the page
 int getSavedPage(int userId, int bookId);            // 0 = not read yet

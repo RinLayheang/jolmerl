@@ -3,19 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/static/img/logo-icon.svg" type="image/svg+xml">
   <title>Read | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="stylesheet" href="/static/css/pages.css">
   <script src="/static/js/ui.js" defer></script>
+  <script src="/static/js/reader.js" defer></script>
 </head>
-<body>
+<body class="reading">
   {{>partials/header.html}}
-  <main id="main" class="page">
+  <main id="main" class="page reader-page">
     {{>partials/feedback.html}}
-    <div class="reader">{{#book}}<a class="back" href="{{detail_url}}">← Book details</a><h1>{{title}}</h1><p class="byline">{{author}}</p>{{/book}}
-    <article class="paper" aria-label="Page {{page}}"><div class="paper-text">{{content}}</div><span class="paper-number" aria-hidden="true">{{page}}</span></article>{{>partials/reader_controls.html}}</div>
+    <div class="reader-shell">
+      <header class="reader-bar">
+        {{#book}}<a class="button back-button" href="{{detail_url}}">&larr;<span class="label"> Back</span></a>
+        <div class="reader-title"><strong>{{title}}</strong><span>{{author}}</span></div>{{/book}}
+        {{>partials/reader_controls.html}}
+      </header>
+      <div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percent}}"><span style="width: {{percent}}%"></span></div>
+      <article class="reader-sheet" id="sheet" tabindex="0" aria-label="Page {{page}}"><div class="paper-text">{{content}}</div></article>
+      <footer class="reader-foot">
+        <div class="font-tools" role="group" aria-label="Text size"><button type="button" id="font-down" aria-label="Smaller text">A&minus;</button><button type="button" id="font-up" aria-label="Larger text">A+</button></div>
+        <span class="hint">Tip: use the left and right arrow keys to turn pages.</span>
+        {{>partials/reader_books.html}}
+      </footer>
+    </div>
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

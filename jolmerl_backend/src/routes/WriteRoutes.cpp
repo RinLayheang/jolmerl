@@ -160,9 +160,7 @@ crow::response showHub(const crow::request& request)
     for (auto book = all.rbegin(); book != all.rend(); ++book) {
         if (book->getPostedby() != user->id())
             continue;
-        crow::json::wvalue row = bookView(*book);
-        row["views_label"] = book->getCategory();
-        mine.push_back(move(row));
+        mine.push_back(bookView(*book));
     }
 
     web::Page page = web::makePage(request, "/write-book");

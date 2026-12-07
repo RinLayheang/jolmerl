@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="JolMerl">
+<defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#0b1b4d"/></linearGradient></defs>
+<rect width="64" height="64" rx="18" fill="url(#g2)"/>
+<path d="M41 13V37C41 46 35.5 50.5 28.5 50.5C23.5 50.5 20 48.5 17.5 45" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M13 15h12v15l-6-4.5L13 30z" fill="#ffb703"/>
+</svg>

@@ -80,6 +80,7 @@ crow::response read(const crow::request& request, const string& id)
     view.context["book"] = bookView(book);
     view.context["page"] = page;
     view.context["total_pages"] = total;
+    view.context["percent"] = page * 100 / total; // for the progress bar
     if (page > 1)
         view.context["prev_page_url"] = base + "?page=" + to_string(page - 1);
     if (page < total)

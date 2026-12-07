@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/static/img/logo-icon.svg" type="image/svg+xml">
   <title>Manage book | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
@@ -21,9 +22,8 @@
     <label>Year<input type="number" name="year" min="1" max="9999" value="{{year}}"></label>
     <label>Description<textarea name="description" rows="4" maxlength="1500">{{description}}</textarea></label>{{/book}}
     <label>{{file_label}}<input type="file" name="file" accept=".txt,.pdf" {{#require_file}}required{{/require_file}}></label>
-    {{#ask_pdf_pages}}<label>Number of pages (PDF only)<input type="number" name="pages" min="1" max="5000" value="{{pages}}"></label>{{/ask_pdf_pages}}
+    {{#ask_pdf_pages}}<label>Number of pages (PDF only, optional: counted automatically)<input type="number" name="pages" min="1" max="5000" value="{{pages}}"></label>{{/ask_pdf_pages}}
     <button class="button primary">Save book</button></form>
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

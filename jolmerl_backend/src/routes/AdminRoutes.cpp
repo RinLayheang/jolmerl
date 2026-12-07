@@ -126,6 +126,33 @@ string cleanLines(const string& value)
     return out;
 }
 
+// Count the pages of a PDF without a PDF library.
+// Look for page objects ("/Type /Page", but not "/Type /Pages").
+// If the file hides them (compressed), use the biggest "/Count N" instead.
+// Returns 0 when the pages cannot be counted.
+int countPdfPages(const string& data)
+{
+    int pageObjects = 0;
+    int biggestCount = 0;
+    for (size_t at = data.find("/Type"); at != string::npos; at = data.find("/Type", at + 5)) {
+        size_t next = at + 5;
+        while (next < data.size() && isspace(static_cast<unsigned char>(data[next])))
+            next++;
+        if (data.compare(next, 5, "/Page") == 0 && data.compare(next, 6, "/Pages") != 0)
+            pageObjects++;
+    }
+    for (size_t at = data.find("/Count"); at != string::npos; at = data.find("/Count", at + 6)) {
+        size_t next = at + 6;
+        while (next < data.size() && isspace(static_cast<unsigned char>(data[next])))
+            next++;
+        int number = 0;
+        while (next < data.size() && isdigit(static_cast<unsigned char>(data[next])) && number < 100000)
+            number = number * 10 + (data[next++] - '0');
+        biggestCount = max(biggestCount, number);
+    }
+    return pageObjects > 0 ? pageObjects : biggestCount;
+}
+
 // Check the book form. Returns an error message, or "" if all is fine.
 string checkFields(const BookFields& fields)
 {
@@ -203,12 +230,15 @@ crow::response saveBook(const crow::request& request, int bookId, bool userUploa
             return again(400, error);
     }
 
-    // Count pages. C++ cannot count PDF pages yet, so the number is typed.
+    // Count pages. A typed number wins. If it is empty, count the PDF pages automatically.
     const bool typedPages = !fields.pages.empty();
-    const int pdfPages = web::parseId(fields.pages);
+    int pdfPages = web::parseId(fields.pages);
+    if (fileType == "pdf" && hasFile && !typedPages)
+        pdfPages = countPdfPages(upload->second.data);
     if (fileType == "pdf" && (hasFile || typedPages)) {
         if (pdfPages < 1 || pdfPages > 5000)
-            return again(400, "Enter the number of pages of the PDF (1 to 5000).");
+            return again(400, typedPages ? "Enter the number of pages of the PDF (1 to 5000)."
+                                         : "We could not count the pages of this PDF. Please type the number of pages.");
         totalPages = pdfPages;
     }
     if (fileType == "txt" && hasFile)

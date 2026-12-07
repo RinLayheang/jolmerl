@@ -3,22 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/static/img/logo-icon.svg" type="image/svg+xml">
   <title>Read PDF | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
   <link rel="stylesheet" href="/static/css/pages.css">
   <script src="/static/js/ui.js" defer></script>
+  <script src="/static/js/reader.js" defer></script>
 </head>
-<body>
+<body class="reading">
   {{>partials/header.html}}
-  <main id="main" class="page">
+  <main id="main" class="page reader-page">
     {{>partials/feedback.html}}
-    <div class="reader pdf-reader">{{#book}}<a class="back" href="{{detail_url}}">← Book details</a><h1>{{title}}</h1>{{/book}}
-    {{>partials/reader_controls.html}}
-    <p class="related"><a href="{{pdf_url}}#page={{page}}" target="_blank" rel="noopener">Open PDF in a new tab</a></p>
-    <iframe title="PDF document" src="{{pdf_url}}#page={{page}}&amp;toolbar=0&amp;navpanes=0"></iframe>
+    <div class="reader-shell">
+      <header class="reader-bar">
+        {{#book}}<a class="button back-button" href="{{detail_url}}">&larr;<span class="label"> Back</span></a>
+        <div class="reader-title"><strong>{{title}}</strong><span>{{author}}</span></div>{{/book}}
+        {{>partials/reader_controls.html}}
+      </header>
+      <div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percent}}"><span style="width: {{percent}}%"></span></div>
+      <iframe class="reader-frame" title="PDF document" src="{{pdf_url}}#page={{page}}&amp;toolbar=0&amp;navpanes=0"></iframe>
+      <footer class="reader-foot">
+        <a href="{{pdf_url}}#page={{page}}" target="_blank" rel="noopener">Open PDF in a new tab</a>
+        <span class="hint">Tip: use the left and right arrow keys to turn pages.</span>
+        {{>partials/reader_books.html}}
+      </footer>
     </div>
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

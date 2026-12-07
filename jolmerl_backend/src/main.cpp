@@ -4,10 +4,12 @@
 #include <string>
 
 #include "routes/AdminRoutes.h"
+#include "routes/AvatarRoutes.h"
 #include "routes/AuthRoutes.h"
 #include "routes/BookRoutes.h"
 #include "routes/HistoryRoutes.h"
 #include "routes/PlaylistRoutes.h"
+#include "routes/ProfileRoutes.h"
 #include "routes/ReaderRoutes.h"
 #include "routes/TeamApi.h"
 #include "routes/WebUtils.h"
@@ -28,6 +30,8 @@ int main()
     registerPlaylistRoutes(app);
     registerAdminRoutes(app);
     registerWriteRoutes(app);
+    registerProfileRoutes(app);
+    registerAvatarRoutes(app);
 
     // Styled "not found" page for any other address. A normal route is used because
     // Crow's CROW_CATCHALL_ROUTE runs before the cookies have been read.

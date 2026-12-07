@@ -65,6 +65,23 @@ crow::response discover(const crow::request& request)
         categories.emplace_back(crow::json::wvalue{{"name", name}, {"selected", name == category}});
 
     web::Page page = web::makePage(request, "/");
+    // A "Continue reading" card for a signed-in user: the book read last.
+    if (!filtered) {
+        if (const jolmerl::User* user = web::currentUser(request)) {
+            for (const auto& entry : jolmerl::getHistory(user->id())) {
+                const Book* last = jolmerl::findBook(entry.bookId);
+                if (!last)
+                    continue; // the book was deleted
+                crow::json::wvalue resume = bookView(*last);
+                resume["saved_page"] = entry.lastPage;
+                resume["total_pages"] = last->getTotalpage();
+                resume["percent"] = last->getTotalpage() > 0
+                                        ? min(100, entry.lastPage * 100 / last->getTotalpage()) : 0;
+                page.context["resume"] = std::move(resume);
+                break;
+            }
+        }
+    }
     page.context["query"] = query;
     page.context["shelf_title"] = filtered ? "Search results" : "Recently Added";
     page.context["categories"] = std::move(categories);
@@ -83,12 +100,17 @@ crow::response details(const crow::request& request, const string& id)
         return web::errorPage(request, 404, "Book not found",
                               "This book is unavailable. Return to Discover to browse the catalog.");
 
+    // Count this visit first, so the number on the page includes it.
+    jolmerl::addBookView(book->getID());
     crow::json::wvalue view = bookView(*book);
+    view["total_pages"] = book->getTotalpage();
     // "Continue reading" when this user has a saved page.
     if (const jolmerl::User* user = web::currentUser(request)) {
         const int saved = jolmerl::getSavedPage(user->id(), book->getID());
-        if (saved > 0)
+        if (saved > 0) {
             view["saved_page"] = saved;
+            view["percent"] = book->getTotalpage() > 0 ? min(100, saved * 100 / book->getTotalpage()) : 0;
+        }
         view["in_playlist"] = jolmerl::inPlaylist(user->id(), book->getID());
     }
 
