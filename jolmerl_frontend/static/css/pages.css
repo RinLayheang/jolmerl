@@ -362,7 +362,8 @@ body.reading .page.reader-page { display: flex; flex-direction: column; height: 
 .hero-logout { flex: 0 0 auto; } .hero-logout .button { white-space: nowrap; padding-inline: 18px; }
 
 /* v5: full-width book page, view count, wider reader */
-.detail { max-width: none; grid-template-columns: minmax(200px, 340px) minmax(0, 1fr); padding: clamp(22px, 4vw, 48px); }
+.detail { max-width: none; padding: clamp(22px, 4vw, 48px); }
+@media (min-width: 721px) { .detail { grid-template-columns: minmax(200px, 340px) minmax(0, 1fr); } }
 .detail-info h1 { font-size: clamp(30px, 3.4vw, 46px); }
 .detail .description { max-width: 70ch; font-size: 17px; line-height: 1.7; }
 .facts .views { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); background: var(--accent-soft); border-color: transparent; font-weight: 600; }
