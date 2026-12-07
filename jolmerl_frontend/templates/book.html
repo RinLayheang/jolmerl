@@ -23,7 +23,7 @@
         <p class="byline">by {{author}}</p>
         <ul class="facts"><li>{{file_type}}</li>{{#year}}<li>{{year}}</li>{{/year}}{{#total_pages}}<li>{{total_pages}} pages</li>{{/total_pages}}<li class="views"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>{{views_label}}</li></ul>
         <p class="description">{{description}}</p>
-        {{#saved_page}}<div class="progress-line"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percent}}"><span style="width: {{percent}}%"></span></div><span>Page {{saved_page}} of {{total_pages}}</span></div>{{/saved_page}}
+        {{#saved_page}}<div class="progress-line"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percent}}"><span></span></div><span>Page {{saved_page}} of {{total_pages}}</span></div>{{/saved_page}}
         {{^catalog_preview}}<div class="actions"><a class="button primary big" href="{{read_url}}">{{#saved_page}}Continue reading{{/saved_page}}{{^saved_page}}Start reading{{/saved_page}}</a>
         {{#in_playlist}}<a class="button big" href="/playlist">&#10003; In your playlist</a>{{/in_playlist}}
         {{^in_playlist}}<form method="post" action="/playlist/add"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="book_id" value="{{id}}"><button class="button big">+ Add to playlist</button></form>{{/in_playlist}}</div>{{/catalog_preview}}

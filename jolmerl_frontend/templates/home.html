@@ -23,7 +23,7 @@
     {{#resume}}<section class="resume" aria-label="Continue reading">
       <a class="resume-cover" href="{{detail_url}}" aria-hidden="true" tabindex="-1">{{>partials/cover.html}}</a>
       <div class="resume-info"><span class="chip">Continue reading</span><h2><a href="{{detail_url}}">{{title}}</a></h2><p class="byline">{{author}} · Page {{saved_page}} of {{total_pages}}</p>
-      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percent}}"><span style="width: {{percent}}%"></span></div></div>
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percent}}"><span></span></div></div>
       <a class="button primary" href="{{read_url}}">Resume</a></section>{{/resume}}
     <section aria-labelledby="shelf"><h2 id="shelf">{{shelf_title}}</h2>
     <div class="book-grid">{{#books}}{{>partials/card.html}}{{/books}}</div>

@@ -21,7 +21,7 @@
         <div class="reader-title"><strong>{{title}}</strong><span>{{author}}</span></div>{{/book}}
         {{>partials/reader_controls.html}}
       </header>
-      <div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percent}}"><span style="width: {{percent}}%"></span></div>
+      <div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percent}}"><span></span></div>
       <article class="reader-sheet" id="sheet" tabindex="0" aria-label="Page {{page}}"><div class="paper-text">{{content}}</div></article>
       <footer class="reader-foot">
         <div class="font-tools" role="group" aria-label="Text size"><button type="button" id="font-down" aria-label="Smaller text">A&minus;</button><button type="button" id="font-up" aria-label="Larger text">A+</button></div>
