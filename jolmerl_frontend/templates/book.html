@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/static/img/logo-icon.svg" type="image/svg+xml">
   <title>Book details | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
@@ -13,18 +14,21 @@
   {{>partials/header.html}}
   <main id="main" class="page">
     {{>partials/feedback.html}}
-    {{#book}}<a class="back" href="/">← Discover</a>
-    <div class="detail">
-      {{>partials/cover.html}}
-      <div><h1>{{title}}</h1><p class="byline">{{author}}</p>
-        <p class="metadata">{{category}}{{#year}} · {{year}}{{/year}} · {{file_type}}{{#views_label}} · <span class="views">{{views_label}}</span>{{/views_label}}</p>
+    {{#book}}<a class="back" href="/">&larr; Discover</a>
+    <article class="detail">
+      <div class="detail-cover">{{>partials/cover.html}}</div>
+      <div class="detail-info">
+        <span class="chip">{{category}}</span>
+        <h1>{{title}}</h1>
+        <p class="byline">by {{author}}</p>
+        <ul class="facts"><li>{{file_type}}</li>{{#year}}<li>{{year}}</li>{{/year}}{{#total_pages}}<li>{{total_pages}} pages</li>{{/total_pages}}<li class="views"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>{{views_label}}</li></ul>
         <p class="description">{{description}}</p>
-        {{^catalog_preview}}<div class="actions"><a class="button primary" href="{{read_url}}">{{#saved_page}}Continue reading{{/saved_page}}{{^saved_page}}Read{{/saved_page}}</a>
-        {{#in_playlist}}<a class="button" href="/playlist">View in playlist</a>{{/in_playlist}}
-        {{^in_playlist}}<form method="post" action="/playlist/add"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="book_id" value="{{id}}"><button class="button">Add to playlist</button></form>{{/in_playlist}}</div>{{/catalog_preview}}
+        {{#saved_page}}<div class="progress-line"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percent}}"><span style="width: {{percent}}%"></span></div><span>Page {{saved_page}} of {{total_pages}}</span></div>{{/saved_page}}
+        {{^catalog_preview}}<div class="actions"><a class="button primary big" href="{{read_url}}">{{#saved_page}}Continue reading{{/saved_page}}{{^saved_page}}Start reading{{/saved_page}}</a>
+        {{#in_playlist}}<a class="button big" href="/playlist">&#10003; In your playlist</a>{{/in_playlist}}
+        {{^in_playlist}}<form method="post" action="/playlist/add"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="book_id" value="{{id}}"><button class="button big">+ Add to playlist</button></form>{{/in_playlist}}</div>{{/catalog_preview}}
       </div>
-    </div>{{/book}}
+    </article>{{/book}}
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

@@ -114,6 +114,23 @@ try:
     check(l.get("/reader/4/pdf")[0] in (200, 404), "pdf route does not crash")
     check(l.get("/static/../users.txt")[0] in (400, 403, 404) and "pbkdf2" not in rawget(l, "/static/../users.txt"), "static folder does not leak files")
     check("pbkdf2" not in rawget(l, "/static/%2e%2e/data/users.txt"), "encoded path does not leak files")
+    # Profile picture (a cute animal drawn from the username) and the profile page
+    s, svg, h = g.get("/avatar/testuser")
+    check(s == 200 and "svg" in h.get("Content-Type", "") and svg.startswith("<svg"), "avatar is an SVG picture")
+    check(g.get("/avatar/testuser")[1] == svg, "the same name always gets the same picture")
+    check(g.get("/avatar/someone-else")[1] != svg or g.get("/avatar/another_name")[1] != svg, "different names can get different pictures")
+    check("<script" not in rawget(g, "/avatar/%3Cscript%3Ealert(1)%3C%2Fscript%3E"), "avatar never echoes the name")
+    check(g.get("/avatar/" + "x" * 500)[0] == 200, "a very long name is safe")
+    s, _, h = g.get("/profile")
+    check(s in (302, 303) and "/login" in where(h), "guest is sent to sign in: /profile")
+    l.get("/login")
+    check(l.post("/login", {"username": "testuser", "password": "made-up-pass-1"})[0] == 303, "sign in again")
+    s, html, _ = l.get("/profile")
+    check(s == 200 and "testuser" in html and "/avatar/testuser" in html and "Posted books" in html, "profile shows the name, picture and numbers")
+    check('src="/avatar/testuser"' in l.get("/")[1], "the picture is in the menu on every page")
+    # Registration needs only a username and a password
+    n = Browser(); n.get("/register")
+    check(n.post("/register", {"username": "onlyname", "password": "made-up-pass-1"})[0] == 303, "register with only a username and a password")
     # Upload
     check(multipart(l, "/custom-book", {"title": "T", "author": "A", "category": "C"}, {"file": ("a.txt", b"hello")}, csrf=False)[0] == 400, "upload without token refused")
     check(multipart(l, "/custom-book", {"title": "T", "author": "A", "category": "C"}, {"file": ("a.exe", b"hello")})[0] == 400, "upload of .exe refused")
@@ -131,7 +148,12 @@ try:
     pid = where(h).split("/")[-1]
     check(s == 303 and l.get(f"/reader/{pid}")[0] == 200, "upload of a PDF file works")
     s, _, h = multipart(l, "/custom-book", {"title": "PDF two", "author": "Me", "category": "Test"}, {"file": ("a.pdf", b"%PDF-1.4 fake")})
-    check(s == 400, "PDF without a page count refused")
+    check(s == 400, "PDF with no page count and nothing to count refused")
+    real = open("../jolmerl_frontend/mockups/demo-sample.pdf", "rb").read()
+    s, _, h = multipart(l, "/custom-book", {"title": "Real PDF", "author": "Me", "category": "Test"}, {"file": ("r.pdf", real)})
+    rid = where(h).split("/")[-1]
+    check(s == 303 and "3 pages" in l.get(f"/book/{rid}")[1], "PDF pages are counted automatically")
+    check("2 views" in l.get(f"/book/{rid}")[1], "book page counts views")
     # Admin
     adm = Browser(); adm.get("/login")
     s, _, _ = adm.post("/login", {"username": "admin", "password": "jolmerl-demo"})

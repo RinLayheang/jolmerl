@@ -98,14 +98,14 @@ crow::response registration(const crow::request& request)
     if (!web::validCsrf(request, form))
         return badToken(request);
 
-    // "name" is checked but not saved yet: User has no name (ask Meas).
+    // Users only type a username and a password. An old form may still send "name": it is not saved.
     const string name = trim(web::field(form, "name"));
     const string username = cleanUsername(web::field(form, "username"));
     const string password = web::field(form, "password");
-    if (name.empty() || name.size() > 80 || !validUsername(username) ||
+    if (name.size() > 80 || !validUsername(username) ||
         password.size() < 8 || password.size() > 128)
         return showForm(request, "register.html", 400,
-                        "Check your name, username, and password length.", username, name);
+                        "Check your username (3 to 24 letters, numbers or underscores) and your password (8 or more characters).", username, name);
 
     string error;
     if (!jolmerl::registerUser(username, password, error))

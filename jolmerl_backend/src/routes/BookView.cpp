@@ -1,4 +1,5 @@
 #include "BookView.h"
+#include "TeamApi.h"
 
 #include <algorithm>
 #include <cctype>
@@ -25,6 +26,9 @@ crow::json::wvalue bookView(const jolmerl::Book& book)
     row["description"] = book.getDescrip();
     row["detail_url"] = "/book/" + id;
     row["read_url"] = "/reader/" + id;
+    const int views = jolmerl::getBookViews(book.getID());
+    row["views"] = views;
+    row["views_label"] = to_string(views) + (views == 1 ? " view" : " views");
     // Only the 14 sample books (posted by nobody) have a picture.
     // Added books show their title as a cover.
     if (book.getPostedby() == 0 && book.getID() >= 1 && book.getID() <= 14)

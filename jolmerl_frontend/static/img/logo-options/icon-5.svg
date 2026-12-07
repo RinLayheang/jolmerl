@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="JolMerl">
+<defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#4a2fd1"/></linearGradient></defs>
+<rect width="64" height="64" rx="18" fill="url(#g5)"/>
+<path d="M16 25L14 9L28 18Z" fill="#9b6b4a"/><path d="M48 25L50 9L36 18Z" fill="#9b6b4a"/>
+<ellipse cx="32" cy="32" rx="19" ry="17" fill="#b27c57"/>
+<ellipse cx="32" cy="38" rx="10.5" ry="8" fill="#ecd3b4"/>
+<circle cx="23" cy="29" r="7.5" fill="#fff"/><circle cx="41" cy="29" r="7.5" fill="#fff"/>
+<circle cx="24" cy="30" r="3.6" fill="#2b2b3a"/><circle cx="40" cy="30" r="3.6" fill="#2b2b3a"/>
+<circle cx="25.2" cy="28.6" r="1.2" fill="#fff"/><circle cx="41.2" cy="28.6" r="1.2" fill="#fff"/>
+<path d="M29.5 34h5L32 39z" fill="#ffa53a"/>
+<circle cx="17" cy="36" r="2.6" fill="#ff8fa3" opacity=".6"/><circle cx="47" cy="36" r="2.6" fill="#ff8fa3" opacity=".6"/>
+<path d="M32 58C27 54.5 20 54 14 55.5V43C20 41.5 27 42 32 45.5Z" fill="#fff"/>
+<path d="M32 58C37 54.5 44 54 50 55.5V43C44 41.5 37 42 32 45.5Z" fill="#fff" opacity=".85"/>
+</svg>

@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/static/img/logo-icon.svg" type="image/svg+xml">
   <title>Discover | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
@@ -15,15 +16,19 @@
     {{>partials/feedback.html}}
     <header class="page-header"><h1>Discover</h1>
     <form class="search" action="/" method="get" role="search">
-      <label class="sr-only" for="q">Search books</label><input id="q" name="q" type="search" value="{{query}}" placeholder="Search title or author">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><label class="sr-only" for="q">Search books</label><input id="q" name="q" type="search" value="{{query}}" placeholder="Search title or author">
       <label class="sr-only" for="category">Category</label><select id="category" name="category"><option value="">All categories</option>{{#categories}}<option {{#selected}}selected{{/selected}}>{{name}}</option>{{/categories}}</select>
       <button class="button primary">Search</button>
     </form></header>
+    {{#resume}}<section class="resume" aria-label="Continue reading">
+      <a class="resume-cover" href="{{detail_url}}" aria-hidden="true" tabindex="-1">{{>partials/cover.html}}</a>
+      <div class="resume-info"><span class="chip">Continue reading</span><h2><a href="{{detail_url}}">{{title}}</a></h2><p class="byline">{{author}} · Page {{saved_page}} of {{total_pages}}</p>
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{percent}}"><span style="width: {{percent}}%"></span></div></div>
+      <a class="button primary" href="{{read_url}}">Resume</a></section>{{/resume}}
     <section aria-labelledby="shelf"><h2 id="shelf">{{shelf_title}}</h2>
     <div class="book-grid">{{#books}}{{>partials/card.html}}{{/books}}</div>
     {{^books}}<p class="empty">No books found. <a href="/">Browse the full catalog</a>.</p>{{/books}}</section>
     {{#has_more}}<section aria-labelledby="all-books"><h2 id="all-books">More to explore</h2><div class="book-grid">{{#more_books}}{{>partials/card.html}}{{/more_books}}</div></section>{{/has_more}}
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

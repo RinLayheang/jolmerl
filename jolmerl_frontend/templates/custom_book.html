@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/static/img/logo-icon.svg" type="image/svg+xml">
   <title>Upload a book | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
@@ -20,9 +21,8 @@
     <label>Author<input name="author" value="{{author}}" required maxlength="80"></label>
     <label>Category<input name="category" value="{{category}}" required maxlength="50"></label>
     <label>Description (optional)<textarea name="description" rows="3" maxlength="1500">{{description}}</textarea></label>
-    {{#ask_pdf_pages}}<label>Number of pages (PDF only)<input type="number" name="pages" min="1" max="5000" value="{{pages}}"></label>{{/ask_pdf_pages}}
+    {{#ask_pdf_pages}}<label>Number of pages (PDF only, optional: counted automatically)<input type="number" name="pages" min="1" max="5000" value="{{pages}}"></label>{{/ask_pdf_pages}}
     <button class="button primary">Upload and post</button></form>
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

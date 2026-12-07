@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/static/img/logo-icon.svg" type="image/svg+xml">
   <title>Reading History | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
@@ -20,6 +21,5 @@
     <form method="post" action="/history/remove"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><input type="hidden" name="book_id" value="{{id}}"><button class="button">Remove</button></form></div></article>{{/history}}
     {{^history}}<p class="empty">Your reading history is empty. <a href="/">Discover a book</a>.</p>{{/history}}
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

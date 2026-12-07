@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" href="/static/img/logo-icon.svg" type="image/svg+xml">
   <title>Write a Book | JolMerl</title>
   <link rel="stylesheet" href="/static/css/base.css">
   <link rel="stylesheet" href="/static/css/components.css">
@@ -13,20 +14,19 @@
   {{>partials/header.html}}
   <main id="main" class="page">
     {{>partials/feedback.html}}
-    <header class="page-header"><h1>Write a Book</h1></header>
+    <header class="page-header write-head"><div><h1>Write a Book</h1><p class="lead">Share your story with every reader on JolMerl. Write it here, or upload a finished file.</p></div></header>
     <div class="choice-grid">
-      <a class="choice" href="/write-book/new"><strong>Write a book</strong><span>Write here, save a draft, and continue another day.</span><span class="button primary">Start writing</span></a>
-      <a class="choice" href="/custom-book"><strong>Upload a book</strong><span>Already finished? Upload your PDF or TXT file. No typing needed.</span><span class="button">Upload file</span></a>
+      <a class="choice" href="/write-book/new"><span class="choice-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span><strong>Write a book</strong><span>Write here, save a draft, and continue another day. Your work is saved automatically.</span><span class="button primary">Start writing</span></a>
+      <a class="choice" href="/custom-book"><span class="choice-icon alt" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg></span><strong>Upload a book</strong><span>Already finished? Upload your PDF or TXT file. No typing needed.</span><span class="button">Upload file</span></a>
     </div>
-    <section aria-labelledby="drafts-title"><h2 id="drafts-title" class="section-title">My drafts</h2>
+    <section class="write-section" aria-labelledby="drafts-title"><h2 id="drafts-title" class="section-title">My drafts</h2>
     {{#drafts}}<article class="list-row"><div><a href="/write-book/{{id}}"><strong>{{title}}</strong></a><p>{{words}} · Last saved {{updated}}</p></div>
     <div class="actions"><a class="button primary" href="/write-book/{{id}}">Continue writing</a>
     <form method="post" action="/write-book/{{id}}/delete" data-confirm="Delete this draft? This cannot be undone."><input type="hidden" name="csrf_token" value="{{csrf_token}}"><button class="button danger">Delete</button></form></div></article>{{/drafts}}
-    {{^has_drafts}}<p class="empty">You have no drafts yet.</p>{{/has_drafts}}</section>
-    <section aria-labelledby="posted-title"><h2 id="posted-title" class="section-title">My posted books</h2>
+    {{^has_drafts}}<p class="empty">You have no drafts yet. Press “Start writing” to begin.</p>{{/has_drafts}}</section>
+    <section class="write-section" aria-labelledby="posted-title"><h2 id="posted-title" class="section-title">My posted books</h2>
     {{#my_books}}<article class="list-row">{{>partials/cover.html}}<div><a href="{{detail_url}}"><strong>{{title}}</strong></a><p>{{file_type}} · {{views_label}}</p></div></article>{{/my_books}}
     {{^has_books}}<p class="empty">You have not posted a book yet.</p>{{/has_books}}</section>
   </main>
-  {{>partials/footer.html}}
 </body>
 </html>

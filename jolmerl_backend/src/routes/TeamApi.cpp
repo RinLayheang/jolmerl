@@ -114,6 +114,8 @@ SessionStore& sessionStore()
 string booksFile() { return (dataFolder / "books.txt").string(); }
 string historyFolder() { return (dataFolder / "history").string(); }
 string playlistFolder() { return (dataFolder / "playlist").string(); }
+map<int, int> bookViewCounts; // book id -> views (lock storeMutex)
+string viewsFile() { return (dataFolder / "views.txt").string(); }
 string draftsFolder() { return (dataFolder / "drafts").string(); }
 
 // The file of one draft. Built from two numbers only, so a request cannot point elsewhere.
@@ -274,6 +276,16 @@ bool startData(string& error)
             highestId = max(highestId, book.getID());
     }
 
+    {
+        // views.txt has one line per book: "<id> <count>". A missing file means no views yet.
+        ifstream in(viewsFile());
+        int id = 0, count = 0;
+        const lock_guard<mutex> lock(storeMutex);
+        while (in >> id >> count)
+            if (id > 0 && count > 0)
+                bookViewCounts[id] = count;
+    }
+
     if (!accountStore().load((dataFolder / "users.txt").string(), error))
         return false;
     if (accountStore().empty()) {
@@ -288,6 +300,25 @@ bool startData(string& error)
 }
 
 // ----- books -----
+
+// How many times this book page was opened.
+int getBookViews(int bookId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    const auto found = bookViewCounts.find(bookId);
+    return found == bookViewCounts.end() ? 0 : found->second;
+}
+
+// Add one view and save the counts. Returns the new total.
+int addBookView(int bookId)
+{
+    const lock_guard<mutex> lock(storeMutex);
+    const int total = ++bookViewCounts[bookId];
+    ofstream out(viewsFile(), ios::trunc);
+    for (const auto& entry : bookViewCounts)
+        out << entry.first << ' ' << entry.second << '\n';
+    return total;
+}
 
 // Give a copy of every book.
 vector<Book> getAllBooks()

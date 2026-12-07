@@ -1,9 +1,5 @@
-<nav class="reader-controls" aria-label="Page navigation">
-  {{#prev_page_url}}<a class="button" href="{{prev_page_url}}">← Previous page</a>{{/prev_page_url}}{{^prev_page_url}}<span></span>{{/prev_page_url}}
-  <span>Page {{page}} of {{total_pages}}</span>
-  {{#next_page_url}}<a class="button" href="{{next_page_url}}">Next page →</a>{{/next_page_url}}{{^next_page_url}}<span></span>{{/next_page_url}}
+<nav class="reader-nav" aria-label="Page navigation">
+  {{#prev_page_url}}<a class="button" href="{{prev_page_url}}" rel="prev" id="prev-page">&larr;<span class="label"> Previous</span></a>{{/prev_page_url}}{{^prev_page_url}}<span class="button disabled" aria-disabled="true">&larr;<span class="label"> Previous</span></span>{{/prev_page_url}}
+  <span class="count">Page {{page}} of {{total_pages}}</span>
+  {{#next_page_url}}<a class="button primary" href="{{next_page_url}}" rel="next" id="next-page"><span class="label">Next </span>&rarr;</a>{{/next_page_url}}{{^next_page_url}}<span class="button disabled" aria-disabled="true"><span class="label">Next </span>&rarr;</span>{{/next_page_url}}
 </nav>
-{{#has_book_navigation}}<nav class="actions related" aria-label="Book navigation">
-{{#prev_book_url}}<a href="{{prev_book_url}}">← Previous book</a>{{/prev_book_url}}
-{{#next_book_url}}<a href="{{next_book_url}}">Next book →</a>{{/next_book_url}}
-</nav>{{/has_book_navigation}}

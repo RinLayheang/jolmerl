@@ -43,7 +43,7 @@ add_executable(jolmerl_backend src/main.cpp
   src/routes/WebUtils.cpp src/routes/Multipart.cpp src/routes/BookView.cpp
   src/routes/TeamApi.cpp
   src/routes/BookRoutes.cpp src/routes/AuthRoutes.cpp src/routes/ReaderRoutes.cpp
-  src/routes/HistoryRoutes.cpp src/routes/PlaylistRoutes.cpp src/routes/AdminRoutes.cpp src/routes/WriteRoutes.cpp)
+  src/routes/HistoryRoutes.cpp src/routes/PlaylistRoutes.cpp src/routes/AdminRoutes.cpp src/routes/WriteRoutes.cpp src/routes/AvatarRoutes.cpp src/routes/ProfileRoutes.cpp)
 target_link_libraries(jolmerl_backend PRIVATE jolmerl_core)
 target_include_directories(jolmerl_backend PRIVATE src)
 target_include_directories(jolmerl_backend SYSTEM PRIVATE

@@ -1,7 +1,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <aside class="sidebar">
   <header class="sidebar-header">
-    <a class="brand" href="/"><span aria-hidden="true">❖</span> JolMerl</a>
+    <a class="brand" href="/"><img class="brand-mark" src="/static/img/logo-icon.svg" alt="" width="36" height="36"><span class="brand-name">JolMerl</span></a>
     <button class="menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" hidden>Menu</button>
   </header>
   <div class="sidebar-links" id="site-navigation">
@@ -10,10 +10,12 @@
     <a href="{{url}}" {{#active}}aria-current="page"{{/active}}><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="/static/img/icons.svg#{{icon}}"></use></svg></span>{{label}}</a>
     {{/navigation}}
   </nav>
-  {{^catalog_preview}}<nav class="secondary-nav" aria-label="Account">
-    {{#has_profile}}<a href="/profile" {{#profile_active}}aria-current="page"{{/profile_active}}><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="/static/img/icons.svg#profile"></use></svg></span>My profile</a>{{/has_profile}}
+  <div class="account">
+  {{#has_profile}}<a class="user-chip" href="/profile" {{#profile_active}}aria-current="page"{{/profile_active}}><img class="avatar-img" src="{{avatar_url}}" alt="" width="40" height="40"><span><strong>{{username}}</strong><small>{{role_label}}</small></span></a>{{/has_profile}}
+  <nav class="secondary-nav" aria-label="Account">
     {{#user}}<form action="/logout" method="post"><input type="hidden" name="csrf_token" value="{{csrf_token}}"><button><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="/static/img/icons.svg#logout"></use></svg></span>Log out</button></form>{{/user}}
-    {{^user}}<a href="/login"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="/static/img/icons.svg#logout"></use></svg></span>Sign in</a>{{/user}}
-  </nav>{{/catalog_preview}}
+    {{^user}}<a class="button primary sign-in" href="/login">Sign in</a><a class="create-account" href="/register">Create an account</a>{{/user}}
+  </nav>
+  </div>
   </div>
 </aside>

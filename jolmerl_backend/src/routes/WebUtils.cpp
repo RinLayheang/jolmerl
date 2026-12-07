@@ -98,8 +98,15 @@ Page makePage(const crow::request& request, const string& activeUrl)
 
     Page page;
     page.context["navigation"] = std::move(navigation);
-    if (user)
+    if (user) {
         page.context["user"] = true;
+        page.context["has_profile"] = true;
+        page.context["profile_active"] = activeUrl == "/profile";
+        // The profile picture is drawn from the username (see AvatarRoutes.cpp).
+        page.context["username"] = user->username();
+        page.context["avatar_url"] = "/avatar/" + user->username();
+        page.context["role_label"] = admin ? "Admin" : "Reader";
+    }
 
     string token = cookie(request, csrfCookie);
     if (token.size() != 32) {
